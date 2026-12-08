@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AbsenKu — Console Presensi & Payroll</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body class="antialiased pb-8 sm:pb-12">
+
+    <!-- ===== HEADER ===== -->
+    <header class="brut-header sticky top-0 z-50">
+        <div class="app-container py-3 sm:py-3.5 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <span class="ink-dot"></span>
+                <div class="flex items-baseline gap-2">
+                    <h1 class="font-display text-xl sm:text-2xl glitch-hover cursor-default select-none">ABSENKU</h1>
+                    <span
+                        class="font-body text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)] hidden sm:inline">//
+                        SYS v2.4</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div
+                    class="hidden md:flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">CLOCK</span>
+                    <span id="liveClock" class="font-mono text-xs font-bold text-[var(--color-accent-on-dark)]">--:--:--</span>
+                </div>
+                <button onclick="openModal('modalBulk')" class="eink-btn">
+                    <i class="fa-solid fa-file-import text-[10px]"></i> Olah Data
+                </button>
+                <button onclick="window.print()" class="eink-btn">
+                    <i class="fa-solid fa-print text-[10px]"></i> Slip
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MARQUEE STRIP ===== -->
+    <div class="marquee-strip no-print" aria-hidden="true">
+        <div class="marquee-track">
+            <span>★ PRESENSI & KALKULATOR GAJI</span>
+            <span>★ KINERJA 60% / DISIPLIN 40%</span>
+            <span>★ LEDGER TERKUNCI OTOMATIS</span>
+            <span>★ ABSENKU SYS-SPEC</span>
+            <span>★ PRESENSI & KALKULATOR GAJI</span>
+            <span>★ KINERJA 60% / DISIPLIN 40%</span>
+            <span>★ LEDGER TERKUNCI OTOMATIS</span>
+            <span>★ ABSENKU SYS-SPEC</span>
+        </div>
+    </div>
+
+    <main class="app-container py-6 sm:py-8 space-y-6 lg:space-y-8">
+
+        <!-- ===== ROW 1: CONTROL CONSOLE ===== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+
+            <!-- Card 1: Pengajuan Khusus -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+                        <span class="micro-label">◆ PENGAJUAN // IZIN</span>
+                        <span class="eink-badge">FORM-01B</span>
+                    </div>
+                    <h2 class="font-display text-xl">Pengajuan Khusus</h2>
+                    <p class="font-body text-xs font-medium text-[var(--color-text-muted)] mt-2 leading-relaxed">
+                        Pencatatan resmi Cuti, Dinas Luar, Sanggahan Presensi, atau Koreksi Tidak Isi Laporan Kinerja.
+                    </p>
+                </div>
+                <div class="pt-5">
+                    <button onclick="openModal('modalPengajuan')" class="eink-btn w-full justify-center">
+                        <i class="fa-solid fa-pen text-[10px]"></i> Buat Pengajuan Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: HERO — Periode Aktif -->
+            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col justify-between relative">
+                <span class="brut-float-badge" aria-hidden="true">LIVE</span>
+                <div>
+                    <div class="flex items-center justify-between pb-3 mb-4 brut-divider-b">
+                        <span class="micro-label">PERIODE // BUKU KEUANGAN</span>
+                        <span class="eink-badge-acid eink-badge">LEDGER</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="flex-1">
+                            <label for="filterPeriode" class="micro-label block mb-2">PILIH BULAN</label>
+                            <input type="month" id="filterPeriode" class="eink-input font-mono font-bold text-sm w-full"
+                                onchange="loadDashboardData()">
+                        </div>
+                        <div class="sm:pb-0">
+                            <button onclick="openModal('modalKeuangan')"
+                                class="eink-btn eink-btn-acid w-full sm:w-auto">
+                                <i class="fa-solid fa-calculator text-xs" aria-hidden="true"></i> Set TPP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <p class="font-body text-[11px] font-semibold uppercase tracking-wider mt-5 pt-3 brut-divider-t text-[var(--color-text-muted)]">
+                    INDEX REKAP — KEUANGAN TERKUNCI OTOMATIS
+                </p>
+            </div>
+
+        </section>
+
+        <!-- ===== ROW 2: ATTENDANCE & TIME METRICS ===== -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+
+            <!-- Hadir & Terlambat -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+                    <span class="micro-label">◆ PRESENSI</span>
+                    <span class="eink-badge">LOG</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="micro-label block">HADIR</span>
+                        <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statHadir">
+                            0 <span class="font-body text-xs font-bold uppercase">Hari</span>
+                        </p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">HARI
+                            KERJA</span>
+                    </div>
+                    <div class="pl-4 brut-divider-l">
+                        <span class="micro-label block">TERLAMBAT</span>
+                        <p class="font-display text-3xl mt-2 leading-none text-[var(--color-primary)]" id="statTerlambat">
+                            0 <span class="font-body text-xs font-bold uppercase">Kali</span>
+                        </p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">MASUK
+                            > 08:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jam Absensi (Masuk & Pulang) -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+                    <span class="micro-label">◆ RATA-RATA JAM</span>
+                    <span class="eink-badge">STAMP</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="micro-label block">MASUK</span>
+                        <p class="font-display text-3xl sm:text-4xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                            id="statAvgJamMasuk">—</p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">WAKTU
+                            DATANG</span>
+                    </div>
+                    <div class="pl-4 brut-divider-l">
+                        <span class="micro-label block">PULANG</span>
+                        <p class="font-display text-3xl sm:text-4xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                            id="statAvgJamPulang">—</p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">WAKTU
+                            KELUAR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Durasi Harian -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+                    <span class="micro-label">◆ DURASI KERJA</span>
+                    <span class="eink-badge">AVG</span>
+                </div>
+                <div>
+                    <span class="micro-label block">AVG HARIAN</span>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statAvgDurasi">0 Jam</p>
+                    <span
+                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">AKUMULASI
+                        WAKTU EFEKTIF</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===== ROW 3: FINANCIAL & PAYROLL HIGHLIGHTS ===== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+
+            <!-- Potongan TPP -->
+            <div class="brut-card brut-card-acid p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+                    <span class="micro-label">◆ POTONGAN TPP</span>
+                    <span class="eink-badge-ink eink-badge">40 / 60</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="micro-label block">DISIPLIN</span>
+                        <p class="font-body text-lg sm:text-xl font-bold text-[var(--color-primary)] mt-2 leading-tight font-mono"
+                            id="statPotDisiplin">
+                            Rp 0</p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-muted)] mt-1.5 block tracking-wider"
+                            id="statPctDisiplin">0% DISIPLIN</span>
+                    </div>
+                    <div class="pl-4 brut-divider-l">
+                        <span class="micro-label block">KINERJA</span>
+                        <p class="font-body text-lg sm:text-xl font-bold text-[var(--color-primary)] mt-2 leading-tight font-mono"
+                            id="statPotKinerja">
+                            Rp 0</p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-muted)] mt-1.5 block tracking-wider"
+                            id="statPctKinerja">0% KINERJA</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Take Home Pay (Gaji Bersih) -->
+            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-3 mb-4 brut-divider-b">
+                    <span class="micro-label">TAKE HOME PAY</span>
+                    <span class="eink-badge-acid eink-badge">NET</span>
+                </div>
+                <div>
+                    <span class="micro-label block">ESTIMASI GAJI BERSIH</span>
+                    <p class="font-display text-3xl mt-2 leading-none font-mono text-[var(--color-accent-on-dark)]"
+                        id="statGajiBersih">
+                        Rp 0</p>
+                    <div class="mt-2.5 flex items-center gap-2">
+                        <span class="font-body text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]"
+                            id="statTotalPotTppInfo">POT. TPP: Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===== ROW 4: YEARLY TREND ===== -->
+        <section class="brut-card overflow-hidden">
+            <div class="p-5 sm:p-6 brut-divider-b flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="micro-label">◆ TREND ANALYTICS</span>
+                    <span class="font-display text-sm sm:text-base" id="trendCardTitle">Tren Tahunan</span>
+                </div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <select id="trendYear" aria-label="Pilih Tahun Tren" onchange="loadYearlyTrend()"
+                        class="eink-input font-mono text-xs font-bold w-auto px-3">
+                    </select>
+                    <select id="trendMetric" aria-label="Pilih Metrik Tren" onchange="renderTrendChart()"
+                        class="eink-input font-mono text-xs font-bold w-auto px-3">
+                        <option value="totalPotongan">Potongan TPP</option>
+                        <option value="avgDurasi">Avg Durasi Kerja</option>
+                        <option value="gajiBersih">Gaji Bersih</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <!-- Summary Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" id="trendSummaryStrip">
+                    <div class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
+                        <span class="micro-label block mb-1">TERTINGGI</span>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMax">—</p>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] text-center">
+                        <span class="micro-label block mb-1">RATA-RATA</span>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-accent-on-dark)]" id="trendValAvg">—</p>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
+                        <span class="micro-label block mb-1">TERENDAH</span>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMin">—</p>
+                    </div>
+                </div>
+
+                <div id="trendChartWrapper" class="relative w-full rounded-[12px] border border-[var(--color-border)] bg-[rgba(2,6,23,0.55)] p-3 sm:p-4"
+                    style="height:180px;">
+                    <svg id="trendChartSvg" width="100%" height="100%" viewBox="0 0 720 140" preserveAspectRatio="none"
+                        xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+                    </svg>
+                </div>
+
+                <div id="trendMonthLabels" class="grid grid-cols-12 mt-2 text-center">
+                </div>
+
+                <div id="trendEmptyState" class="hidden py-8 text-center">
+                    <p class="font-body text-xs font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">Belum
+                        ada
+                        data pada
+                        periode terpilih.</p>
+                </div>
+            </div>
+
+            <div id="trendLoadingBar" class="h-[3px] bg-[var(--color-primary)]">
+                <div id="trendLoadingProgress" class="h-[3px] bg-[var(--color-accent-soft)] transition-all duration-300"
+                    style="width:0%"></div>
+            </div>
+        </section>
+
+        <!-- ===== ROW 5: LEDGER TABLE ===== -->
+        <section class="brut-card overflow-hidden">
+            <div class="p-5 sm:p-6 brut-divider-b flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="micro-label">◆ LEDGER REGISTER</span>
+                    <span class="eink-badge">PRESENSI HARIAN</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <label for="filterJenisPotongan" class="micro-label">FILTER:</label>
+                    <select id="filterJenisPotongan" onchange="renderLogTable()"
+                        class="eink-input font-mono text-xs font-bold w-auto px-3">
+                        <option value="Semua">Semua Catatan</option>
+                        <option value="Pot. Disiplin">Pot. Disiplin (40%)</option>
+                        <option value="Pot. Kinerja (60%)">Pot. Kinerja (60%)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto p-4 sm:p-5">
+                <table class="eink-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">TANGGAL</th>
+                            <th style="width: 14%;">MASUK</th>
+                            <th style="width: 14%;">PULANG</th>
+                            <th style="width: 18%;">DURASI</th>
+                            <th style="width: 15%;">TERLAMBAT</th>
+                            <th style="width: 24%;">RINCIAN POTONGAN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBodyLog">
+                        <tr>
+                            <td colspan="6"
+                                class="p-8 text-center font-mono text-xs font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">
+                                Menghubungkan ke arsip presensi...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== MODAL 1: BULK ===== -->
+    <div id="modalBulk" role="dialog" aria-modal="true" aria-labelledby="modalBulkTitle"
+        class="fixed inset-0 brut-modal-bg hidden z-50 flex items-center justify-center p-4">
+        <div class="brut-card w-full max-w-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 brut-divider-b flex justify-between items-center bg-[var(--color-surface-alt)]">
+                <span id="modalBulkTitle" class="font-display text-base">BATCH PROCESSOR</span>
+                <button onclick="closeModal('modalBulk')" aria-label="Tutup dialog" class="eink-btn !px-3.5 text-xs">
+                    ESC ✕
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div>
+                    <label for="bulkJamAcuan" class="micro-label block mb-2">JAM ACUAN MASUK</label>
+                    <input type="time" id="bulkJamAcuan" value="08:00" class="eink-input font-mono text-xs">
+                </div>
+                <div>
+                    <label for="bulkRawInput" class="micro-label block mb-2">PASTE RAW DATA</label>
+                    <p
+                        class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                        YYYY-MM-DD [TAB] HH:MM [TAB] HH:MM
+                    </p>
+                    <textarea id="bulkRawInput" rows="7"
+                        placeholder="2026-09-01&#9;07:25&#9;16:30&#10;2026-09-02&#9;07:45&#9;16:35"
+                        class="eink-input font-mono text-xs leading-relaxed"></textarea>
+                </div>
+            </div>
+            <div class="px-6 py-4 brut-divider-t flex justify-end gap-3">
+                <button onclick="closeModal('modalBulk')" class="eink-btn">Batal</button>
+                <button onclick="submitBulkData()" class="eink-btn eink-btn-primary">Simpan Arsip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL 2: KEUANGAN ===== -->
+    <div id="modalKeuangan" role="dialog" aria-modal="true" aria-labelledby="modalKeuanganTitle"
+        class="fixed inset-0 brut-modal-bg hidden z-50 flex items-center justify-center p-4">
+        <div class="brut-card w-full max-w-sm overflow-hidden">
+            <div class="px-6 py-4 brut-divider-b flex justify-between items-center bg-[var(--color-surface-alt)]">
+                <span id="modalKeuanganTitle" class="font-display text-base">TPP & BPJS</span>
+                <button onclick="closeModal('modalKeuangan')" aria-label="Tutup dialog" class="eink-btn !px-3.5 text-xs">
+                    ESC ✕
+                </button>
+            </div>
+            <form onsubmit="handleSaveKeuangan(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="inputTppPegawai" class="micro-label block mb-2">TPP PEGAWAI (IDR)</label>
+                    <input type="number" id="inputTppPegawai" required class="eink-input font-mono text-xs font-bold"
+                        placeholder="3000000">
+                    <p
+                        class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mt-2">
+                        *RASIO 40% DISIPLIN / 60% KINERJA
+                    </p>
+                </div>
+                <div>
+                    <label for="inputPotonganBpjs" class="micro-label block mb-2">POTONGAN BPJS (IDR)</label>
+                    <input type="number" id="inputPotonganBpjs" value="0"
+                        class="eink-input font-mono text-xs font-bold">
+                </div>
+                <div class="pt-4 brut-divider-t flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modalKeuangan')" class="eink-btn">Batal</button>
+                    <button type="submit" class="eink-btn eink-btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODAL 3: PENGAJUAN ===== -->
+    <div id="modalPengajuan" role="dialog" aria-modal="true" aria-labelledby="modalPengajuanTitle"
+        class="fixed inset-0 brut-modal-bg hidden z-50 flex items-center justify-center p-4">
+        <div class="brut-card w-full max-w-sm overflow-hidden">
+            <div class="px-6 py-4 brut-divider-b flex justify-between items-center bg-[var(--color-surface-alt)]">
+                <span id="modalPengajuanTitle" class="font-display text-base">FORM-01B</span>
+                <button onclick="closeModal('modalPengajuan')" aria-label="Tutup dialog" class="eink-btn !px-3.5 text-xs">
+                    ESC ✕
+                </button>
+            </div>
+            <form onsubmit="handleSavePengajuan(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="pengajuanTanggalMulai" class="micro-label block mb-2">TGL MULAI</label>
+                        <input type="date" id="pengajuanTanggalMulai" required
+                            class="eink-input font-mono text-xs font-bold" onchange="updateHariTanpaLaporanFromDates()">
+                    </div>
+                    <div>
+                        <label for="pengajuanTanggalSelesai" class="micro-label block mb-2">TGL SELESAI</label>
+                        <input type="date" id="pengajuanTanggalSelesai" required
+                            class="eink-input font-mono text-xs font-bold" onchange="updateHariTanpaLaporanFromDates()">
+                    </div>
+                </div>
+                <div>
+                    <label for="pengajuanJenis" class="micro-label block mb-2">JENIS</label>
+                    <select id="pengajuanJenis" class="eink-input font-mono text-xs font-bold"
+                        onchange="handlePengajuanJenisChange()">
+                        <option value="Dinas Luar">Dinas Luar</option>
+                        <option value="Cuti">Cuti</option>
+                        <option value="Sanggahan Presensi">Sanggahan Presensi</option>
+                        <option value="Tidak Isi Laporan">Tidak Isi Laporan</option>
+                    </select>
+                </div>
+                <div id="wrapperHariTanpaLaporan" class="hidden">
+                    <label for="pengajuanHariTanpaLaporan" class="micro-label block mb-2">JUMLAH HARI</label>
+                    <input type="number" id="pengajuanHariTanpaLaporan" min="1" value="1"
+                        class="eink-input font-mono text-xs font-bold">
+                    <p
+                        class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mt-2">
+                        *HARI ÷ TOTAL × 100%
+                    </p>
+                </div>
+                <div>
+                    <label for="pengajuanAlasan" class="micro-label block mb-2">ALASAN</label>
+                    <textarea id="pengajuanAlasan" rows="3" required class="eink-input font-mono text-xs"
+                        placeholder="Tuliskan keterangan..."></textarea>
+                </div>
+                <div class="pt-4 brut-divider-t flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modalPengajuan')" class="eink-btn">Batal</button>
+                    <button type="submit" class="eink-btn eink-btn-primary">Kirim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/main.js"></script>
+</body>
+
+</html>
