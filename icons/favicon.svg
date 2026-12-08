@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="auroraGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F172A" stroke="url(#auroraGrad)" stroke-width="3" />
+  <path d="M18 46L29.5 18H34.5L46 46H40.2L37.6 39.2H26.4L23.8 46H18ZM28.2 34.4H35.8L32 24.3L28.2 34.4Z" fill="#F8FAFC" />
+  <circle cx="48" cy="16" r="4.5" fill="#38BDF8" />
+</svg>
