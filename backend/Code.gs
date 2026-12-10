@@ -521,16 +521,15 @@ function getDashboardData(periode) {
       };
     }
 
-    let sheetLog = getSheetSafely(ss, 'Log_Absensi', ['Log Absensi', 'log_absensi', 'presensi', 'absensi']);
+    let sheetPotongan = getSheetSafely(ss, 'potongan', []);
     let sheetBulanan = getSheetSafely(ss, 'Data_Bulanan', ['Data Bulanan', 'data_bulanan', 'bulanan', 'keuangan']);
 
-    if (!sheetLog || !sheetBulanan) {
+    if (!sheetBulanan) {
       setupDatabase();
-      sheetLog = getSheetSafely(ss, 'Log_Absensi', ['Log Absensi', 'log_absensi', 'presensi', 'absensi']);
       sheetBulanan = getSheetSafely(ss, 'Data_Bulanan', ['Data Bulanan', 'data_bulanan', 'bulanan', 'keuangan']);
     }
 
-    if (!sheetLog) {
+    if (!sheetPotongan) {
       return {
         success: true,
         logs: [],
@@ -540,43 +539,12 @@ function getDashboardData(periode) {
       };
     }
 
-    // Load Logs
-    const logData = sheetLog.getDataRange().getValues();
-    const displayData = sheetLog.getDataRange().getDisplayValues();
+    // Inisialisasi variabel akumulasi absensi
     const logs = [];
     let totHadir = 0, totTerlambat = 0, totIzin = 0, totCuti = 0, totPotonganPctDisiplin = 0;
     let totWorkMinutes = 0, totDaysWithDuration = 0;
     let totMasukMinutes = 0, totMasukDays = 0;
     let totPulangMinutes = 0, totPulangDays = 0;
-
-    // Detect column indices based on header row
-    let colId = 0, colPeriode = 1, colTanggal = 2, colMasuk = 3, colPulang = 4;
-    let colDurasi = 5, colStatus = 6, colTerlambat = 7, colPotongan = 8, colKeterangan = 9;
-
-    if (logData.length > 0) {
-      const headers = logData[0].map(h => String(h || '').toLowerCase().replace(/[\s_]+/g, ''));
-      const idxId = headers.findIndex(h => h.includes('id'));
-      const idxPeriode = headers.findIndex(h => h.includes('periode') || h.includes('bulan'));
-      const idxTanggal = headers.findIndex(h => h.includes('tanggal') || h.includes('tgl') || h.includes('date'));
-      const idxMasuk = headers.findIndex(h => h.includes('masuk') || h.includes('in') || h.includes('datang'));
-      const idxPulang = headers.findIndex(h => h.includes('pulang') || h.includes('out') || h.includes('keluar'));
-      const idxDurasi = headers.findIndex(h => h.includes('durasi') || h.includes('lama'));
-      const idxStatus = headers.findIndex(h => h.includes('status') || h.includes('kehadiran'));
-      const idxTerlambat = headers.findIndex(h => h.includes('terlambat') || h.includes('telat') || h.includes('late'));
-      const idxPotongan = headers.findIndex(h => h.includes('potongan') || h.includes('disiplin') || h.includes('persen'));
-      const idxKeterangan = headers.findIndex(h => h.includes('keterangan') || h.includes('ket') || h.includes('alasan') || h.includes('note'));
-
-      if (idxId !== -1) colId = idxId;
-      if (idxPeriode !== -1) colPeriode = idxPeriode;
-      if (idxTanggal !== -1) colTanggal = idxTanggal;
-      if (idxMasuk !== -1) colMasuk = idxMasuk;
-      if (idxPulang !== -1) colPulang = idxPulang;
-      if (idxDurasi !== -1) colDurasi = idxDurasi;
-      if (idxStatus !== -1) colStatus = idxStatus;
-      if (idxTerlambat !== -1) colTerlambat = idxTerlambat;
-      if (idxPotongan !== -1) colPotongan = idxPotongan;
-      if (idxKeterangan !== -1) colKeterangan = idxKeterangan;
-    }
 
     // Load Pengajuan Khusus yang berlaku
     const pengajuanList = [];
@@ -648,29 +616,107 @@ function getDashboardData(periode) {
     const availablePeriods = {};
     const loggedDates = new Set();
 
-    for (let i = 1; i < logData.length; i++) {
-      const row = logData[i];
-      const dispRow = displayData[i] || [];
+    function parseMonthPeriodeFromCell(val, dispVal, fallbackYear) {
+      const tz = Session.getScriptTimeZone() || "GMT+8";
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return Utilities.formatDate(val, tz, "yyyy-MM");
+      }
+      const raw = String(dispVal || val || '').trim();
+      if (!raw) return '';
 
-      // Abaikan baris yang sepenuhnya kosong
-      if (!row || row.every(c => c === '' || c === null || c === undefined)) continue;
+      const extracted = extractPeriode(raw, null);
+      if (extracted) return extracted;
 
-      const rowPeriode = extractPeriode(row[colPeriode], row[colTanggal]);
-      if (rowPeriode) availablePeriods[rowPeriode] = true;
+      const monthMap = {
+        januari: 1, jan: 1, january: 1,
+        februari: 2, feb: 2, pebruari: 2, february: 2,
+        maret: 3, mar: 3, march: 3,
+        april: 4, apr: 4,
+        mei: 5, may: 5,
+        juni: 6, jun: 6, june: 6,
+        juli: 7, jul: 7, july: 7,
+        agustus: 8, agu: 8, agt: 8, agust: 8, aug: 8, august: 8,
+        september: 9, sep: 9, sept: 9,
+        oktober: 10, okt: 10, oct: 10, october: 10,
+        november: 11, nov: 11, nop: 11, nopember: 11,
+        desember: 12, des: 12, dec: 12, december: 12
+      };
 
-      // Filter periode
-      const targetPeriode = String(periode || '').trim();
-      const matchesPeriod = !targetPeriode || rowPeriode === targetPeriode || String(row[colPeriode]).trim() === targetPeriode;
+      const lower = raw.toLowerCase();
+      const yearMatch = lower.match(/\b(20\d{2})\b/);
+      const year = yearMatch ? yearMatch[1] : fallbackYear;
 
-      if (matchesPeriod) {
-        const tanggalFormatted = formatTanggalCell(row[colTanggal], dispRow[colTanggal]);
-        if (tanggalFormatted !== '-') loggedDates.add(tanggalFormatted);
+      if (/^\d{1,2}$/.test(lower)) {
+        const mNum = parseInt(lower, 10);
+        if (mNum >= 1 && mNum <= 12) {
+          return year + '-' + String(mNum).padStart(2, '0');
+        }
+      }
 
-        const masukFormatted = formatWaktuCell(row[colMasuk], dispRow[colMasuk]);
-        const pulangFormatted = formatWaktuCell(row[colPulang], dispRow[colPulang]);
-        
-        let statusRaw = String(row[colStatus] || dispRow[colStatus] || '').trim();
-        let statusLower = statusRaw.toLowerCase();
+      const tokens = lower.replace(/[^a-z\s]/g, ' ').trim().split(/\s+/);
+      for (let t = 0; t < tokens.length; t++) {
+        if (monthMap[tokens[t]]) {
+          return year + '-' + String(monthMap[tokens[t]]).padStart(2, '0');
+        }
+      }
+      return '';
+    }
+
+    const targetPeriode = String(periode || '').trim();
+    const targetYearMatch = targetPeriode.match(/^(\d{4})-/);
+    const fallbackYear = targetYearMatch
+      ? targetYearMatch[1]
+      : Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "GMT+8", "yyyy");
+
+    // Tarik nama bulan (G32:G43) dan matriks absensi harian (H32:AD43) dari sheet "potongan"
+    const bulanDisp = sheetPotongan.getRange('G32:G43').getDisplayValues();
+    const bulanRaw = sheetPotongan.getRange('G32:G43').getValues();
+    const absensiDisp = sheetPotongan.getRange('H32:AD43').getDisplayValues();
+    const absensiRaw = sheetPotongan.getRange('H32:AD43').getValues();
+
+    for (let r = 0; r < bulanDisp.length; r++) {
+      const rowPeriode = parseMonthPeriodeFromCell(bulanRaw[r][0], bulanDisp[r][0], fallbackYear);
+      if (!rowPeriode) continue;
+
+      availablePeriods[rowPeriode] = true;
+
+      const matchesPeriod = !targetPeriode || rowPeriode === targetPeriode;
+      if (!matchesPeriod) continue;
+
+      const rowAbsensiDisp = absensiDisp[r] || [];
+      const rowAbsensiRaw = absensiRaw[r] || [];
+
+      for (let c = 0; c < rowAbsensiDisp.length; c++) {
+        const cellDisp = String(rowAbsensiDisp[c] || '').trim();
+        const cellVal = rowAbsensiRaw[c];
+        const cellText = cellDisp || (cellVal !== null && cellVal !== undefined ? String(cellVal).trim() : '');
+        if (!cellText) continue;
+
+        // Pisahkan nilai sel berdasarkan karakter spasi menjadi jam pagi (masuk) dan sore (pulang)
+        const parts = cellText.split(/\s+/);
+        const firstPart = parts[0] || '';
+        const secondPart = parts[1] || '';
+
+        const isTimeLike = (str) => /^\d{1,2}:\d{2}(:\d{2})?$/.test(str);
+        let rawMasuk = '';
+        let rawPulang = '';
+        let statusRaw = '';
+
+        if (isTimeLike(firstPart) || firstPart === '-') {
+          rawMasuk = firstPart === '-' ? '' : firstPart;
+          if (secondPart && (isTimeLike(secondPart) || secondPart === '-')) {
+            rawPulang = secondPart === '-' ? '' : secondPart;
+          }
+        } else {
+          statusRaw = cellText;
+        }
+
+        const tanggalFormatted = `${rowPeriode}-${String(c + 1).padStart(2, '0')}`;
+        loggedDates.add(tanggalFormatted);
+
+        const masukFormatted = rawMasuk ? formatWaktuCell(rawMasuk, rawMasuk) : '-';
+        const pulangFormatted = rawPulang ? formatWaktuCell(rawPulang, rawPulang) : '-';
+        const statusLower = statusRaw.toLowerCase();
 
         // Cek apakah tanggal ini berada dalam range Pengajuan Khusus aktif
         let matchPengajuan = null;
@@ -686,16 +732,16 @@ function getDashboardData(periode) {
         const isPengajuanDinas = matchPengajuan && matchPengajuan.jenis === 'Dinas Luar';
 
         // Parse menit terlambat & persentase potongan disiplin
-        let menitTerlambat = parseNumberSafe(row[colTerlambat] !== undefined ? row[colTerlambat] : dispRow[colTerlambat]);
-        let pctDisiplin = parseNumberSafe(row[colPotongan] !== undefined ? row[colPotongan] : dispRow[colPotongan]);
+        let menitTerlambat = 0;
+        let pctDisiplin = 0;
 
         const hasMasuk = masukFormatted !== '-' && masukFormatted !== '';
         
         // Auto-detect menit terlambat jika acuan 08:00
         if (menitTerlambat === 0 && hasMasuk && !statusLower.includes('izin') && !statusLower.includes('cuti') && !statusLower.includes('dinas') && !isPengajuanCuti && !isPengajuanDinas) {
-          const parts = masukFormatted.split(':').map(Number);
-          if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-            const totalMasukSec = parts[0] * 60 + parts[1];
+          const timeParts = masukFormatted.split(':').map(Number);
+          if (timeParts.length >= 2 && !isNaN(timeParts[0]) && !isNaN(timeParts[1])) {
+            const totalMasukSec = timeParts[0] * 60 + timeParts[1];
             const totalAcuanSec = 8 * 60; // 08:00
             if (totalMasukSec > totalAcuanSec) {
               menitTerlambat = totalMasukSec - totalAcuanSec;
@@ -705,7 +751,7 @@ function getDashboardData(periode) {
 
         // Tentukan status kehadiran dan terapkan aturan pengecualian
         let finalStatus = statusRaw;
-        let ketFormatted = String(row[colKeterangan] || dispRow[colKeterangan] || '-').trim() || '-';
+        let ketFormatted = '-';
 
         if (isPengajuanCuti) {
           // CUTI: Membebaskan/mengecualikan absen masuk dan absen pulang dari perhitungan disiplin
@@ -773,8 +819,8 @@ function getDashboardData(periode) {
           }
         }
 
-        // Hitung durasi kerja jika kosong
-        let durasiFormatted = String(row[colDurasi] || dispRow[colDurasi] || '').trim();
+        // Hitung durasi kerja
+        let durasiFormatted = '';
         let currentWorkMin = 0;
         if (hasMasuk && pulangFormatted !== '-' && pulangFormatted !== '') {
           const [hM, mM] = masukFormatted.split(':').map(Number);
@@ -784,17 +830,8 @@ function getDashboardData(periode) {
             const totalPulangSec = hP * 60 + mP;
             const diffSec = Math.max(0, totalPulangSec - totalMasukSec);
             currentWorkMin = diffSec;
-            if (!durasiFormatted || durasiFormatted === '-') {
-              durasiFormatted = `${Math.floor(diffSec / 60)} Jam ${diffSec % 60} Menit`;
-            }
+            durasiFormatted = `${Math.floor(diffSec / 60)} Jam ${diffSec % 60} Menit`;
           }
-        }
-        if (currentWorkMin === 0 && durasiFormatted && durasiFormatted.includes('Jam')) {
-          const mH = durasiFormatted.match(/(\d+)\s*Jam/i);
-          const mM = durasiFormatted.match(/(\d+)\s*Menit/i);
-          const parsedH = mH ? Number(mH[1]) : 0;
-          const parsedM = mM ? Number(mM[1]) : 0;
-          currentWorkMin = parsedH * 60 + parsedM;
         }
         if (currentWorkMin > 0) {
           totWorkMinutes += currentWorkMin;
@@ -821,7 +858,7 @@ function getDashboardData(periode) {
         }
 
         logs.push({
-          id: row[colId] || `ABS-${i}`,
+          id: `ABS-${rowPeriode.replace('-', '')}-${String(c + 1).padStart(2, '0')}`,
           periode: rowPeriode || targetPeriode,
           tanggal: tanggalFormatted,
           masuk: masukFormatted,
