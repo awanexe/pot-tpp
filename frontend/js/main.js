@@ -192,23 +192,23 @@
         const filterJenis = document.getElementById('filterJenisPotongan') ? document.getElementById('filterJenisPotongan').value : 'Semua';
 
         tbody.innerHTML = currentDashboardLogs.map(log => {
-            const potVal = (log.pctDisiplin !== undefined && log.pctDisiplin !== null) ? `${log.pctDisiplin}%` : '0%';
+            const potVal = formatRupiah(log.potonganDisiplinRp);
             const telatNum = Number(log.terlambat || 0);
             const telatVal = (log.terlambat !== undefined && log.terlambat !== null) ? `${log.terlambat} mnt` : '0 mnt';
-            const potKinVal = (log.pctKinerja !== undefined && log.pctKinerja !== null) ? `${log.pctKinerja}%` : '0%';
+            const potKinVal = formatRupiah(log.potonganKinerjaRp);
 
             let cellPotongan = '';
             if (filterJenis === 'Pot. Disiplin') {
-                cellPotongan = `<span class="eink-badge"><span style="opacity:0.55">DIS</span> <span style="font-weight:700">${potVal}</span></span>`;
+                cellPotongan = `<span class="eink-badge" title="Pot. Disiplin (40%): ${log.pctDisiplin || 0}%"><span style="opacity:0.55">DIS</span> <span style="font-weight:700">${potVal}</span></span>`;
             } else if (filterJenis === 'Pot. Kinerja (60%)') {
-                cellPotongan = `<span class="eink-badge eink-badge-acid"><span style="opacity:0.55">KIN</span> <span style="font-weight:700">${potKinVal}</span></span>`;
+                cellPotongan = `<span class="eink-badge eink-badge-acid" title="Pot. Kinerja (60%): ${log.pctKinerja || 0}%"><span style="opacity:0.55">KIN</span> <span style="font-weight:700">${potKinVal}</span></span>`;
             } else {
                 cellPotongan = `
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="eink-badge" title="Pot. Disiplin (40%)">
+            <span class="eink-badge" title="Pot. Disiplin (40%): ${log.pctDisiplin || 0}%">
               <span style="opacity:0.55">DIS</span> <span style="font-weight:700">${potVal}</span>
             </span>
-            <span class="eink-badge eink-badge-acid" title="Pot. Kinerja (60%)">
+            <span class="eink-badge eink-badge-acid" title="Pot. Kinerja (60%): ${log.pctKinerja || 0}%">
               <span style="opacity:0.55">KIN</span> <span style="font-weight:700">${potKinVal}</span>
             </span>
           </div>
@@ -320,7 +320,17 @@
                     }
                 }
 
-            currentDashboardLogs = res.logs || [];
+            const porsiDisiplin = (summary && summary.porsiDisiplin) || 0;
+            const porsiKinerja = (summary && summary.porsiKinerja) || 0;
+            currentDashboardLogs = (res.logs || []).map(log => ({
+                ...log,
+                potonganDisiplinRp: log.potonganDisiplinRp !== undefined
+                    ? Number(log.potonganDisiplinRp)
+                    : Math.round(porsiDisiplin * (Number(log.pctDisiplin || 0) / 100)),
+                potonganKinerjaRp: log.potonganKinerjaRp !== undefined
+                    ? Number(log.potonganKinerjaRp)
+                    : Math.round(porsiKinerja * (Number(log.pctKinerja || 0) / 100)),
+            }));
             renderLogTable();
         } catch (err) {
             if (tbody) {

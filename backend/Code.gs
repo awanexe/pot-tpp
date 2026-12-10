@@ -1005,10 +1005,12 @@ function getDashboardData(periode) {
     const pctKinerjaCapped = Math.min(100, Math.max(0, pctKinerja));
     const nominalPotonganKinerja = Math.round(porsiKinerja * (pctKinerjaCapped / 100));
 
-    // Nilai Potongan Kinerja per hari untuk sinkronisasi kolom tabel log presensi harian
+    // Nilai Potongan Kinerja & Disiplin per hari (persentase dan nominal Rp) untuk tabel log presensi harian
     const dailyPctKinerja = totalHariAbsensi > 0 ? Number((pctKinerjaCapped / totalHariAbsensi).toFixed(2)) : 0;
     logs.forEach(l => {
       l.pctKinerja = dailyPctKinerja;
+      l.potonganDisiplinRp = Math.round(porsiDisiplin * (Number(l.pctDisiplin || 0) / 100));
+      l.potonganKinerjaRp = Math.round(porsiKinerja * (dailyPctKinerja / 100));
     });
 
     // 3. Total Potongan TPP (Pot. Disiplin + Pot. Kinerja)
