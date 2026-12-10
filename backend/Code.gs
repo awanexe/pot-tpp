@@ -668,11 +668,34 @@ function getDashboardData(periode) {
       ? targetYearMatch[1]
       : Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "GMT+8", "yyyy");
 
-    // Tarik nama bulan (G32:G43) dan matriks absensi harian (H32:AD43) dari sheet "potongan"
+    // Tarik nama bulan (G32:G43), matriks absensi harian (H32:AD43), dan daftar hari libur (E46:E80) dari sheet "potongan"
     const bulanDisp = sheetPotongan.getRange('G32:G43').getDisplayValues();
     const bulanRaw = sheetPotongan.getRange('G32:G43').getValues();
     const absensiDisp = sheetPotongan.getRange('H32:AD43').getDisplayValues();
     const absensiRaw = sheetPotongan.getRange('H32:AD43').getValues();
+    const liburDisp = sheetPotongan.getRange('E46:E80').getDisplayValues();
+    const liburRaw = sheetPotongan.getRange('E46:E80').getValues();
+
+    const liburDates = new Set();
+    let totHariLibur = 0;
+    for (let i = 0; i < liburDisp.length; i++) {
+      const rawVal = liburRaw[i] ? liburRaw[i][0] : '';
+      const dispVal = liburDisp[i] ? String(liburDisp[i][0] || '').trim() : '';
+      if ((rawVal === '' || rawVal === null || rawVal === undefined) && !dispVal) continue;
+
+      const tglLibur = formatTanggalCell(rawVal, dispVal);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(tglLibur)) {
+        const liburPeriode = extractPeriode(tglLibur, null);
+        if (!targetPeriode || liburPeriode === targetPeriode) {
+          if (!liburDates.has(tglLibur)) {
+            liburDates.add(tglLibur);
+            totHariLibur++;
+          }
+        }
+      } else if (typeof rawVal === 'number' && !isNaN(rawVal) && rawVal > 0 && !targetPeriode) {
+        totHariLibur += rawVal;
+      }
+    }
 
     for (let r = 0; r < bulanDisp.length; r++) {
       const rowPeriode = parseMonthPeriodeFromCell(bulanRaw[r][0], bulanDisp[r][0], fallbackYear);
@@ -712,7 +735,10 @@ function getDashboardData(periode) {
         }
 
         const tanggalFormatted = `${rowPeriode}-${String(c + 1).padStart(2, '0')}`;
-        loggedDates.add(tanggalFormatted);
+        const isHariLibur = liburDates.has(tanggalFormatted);
+        if (!isHariLibur) {
+          loggedDates.add(tanggalFormatted);
+        }
 
         const masukFormatted = rawMasuk ? formatWaktuCell(rawMasuk, rawMasuk) : '-';
         const pulangFormatted = rawPulang ? formatWaktuCell(rawPulang, rawPulang) : '-';
@@ -738,7 +764,7 @@ function getDashboardData(periode) {
         const hasMasuk = masukFormatted !== '-' && masukFormatted !== '';
         
         // Auto-detect menit terlambat jika acuan 08:00
-        if (menitTerlambat === 0 && hasMasuk && !statusLower.includes('izin') && !statusLower.includes('cuti') && !statusLower.includes('dinas') && !isPengajuanCuti && !isPengajuanDinas) {
+        if (menitTerlambat === 0 && hasMasuk && !isHariLibur && !statusLower.includes('izin') && !statusLower.includes('cuti') && !statusLower.includes('dinas') && !isPengajuanCuti && !isPengajuanDinas) {
           const timeParts = masukFormatted.split(':').map(Number);
           if (timeParts.length >= 2 && !isNaN(timeParts[0]) && !isNaN(timeParts[1])) {
             const totalMasukSec = timeParts[0] * 60 + timeParts[1];
@@ -753,7 +779,12 @@ function getDashboardData(periode) {
         let finalStatus = statusRaw;
         let ketFormatted = '-';
 
-        if (isPengajuanCuti) {
+        if (isHariLibur && !hasMasuk) {
+          finalStatus = "Hari Libur";
+          menitTerlambat = 0;
+          pctDisiplin = 0;
+          ketFormatted = "Hari Libur";
+        } else if (isPengajuanCuti) {
           // CUTI: Membebaskan/mengecualikan absen masuk dan absen pulang dari perhitungan disiplin
           finalStatus = "Cuti";
           menitTerlambat = 0;
@@ -892,7 +923,7 @@ function getDashboardData(periode) {
           const rangeDates = getDatesInRange(p.mulai, p.selesai);
           rangeDates.forEach(dStr => {
             const dPeriod = extractPeriode(dStr, null);
-            if (dPeriod === targetPeriodeClean && !loggedDates.has(dStr)) {
+            if (dPeriod === targetPeriodeClean && !loggedDates.has(dStr) && !liburDates.has(dStr)) {
               loggedDates.add(dStr);
               if (p.jenis === 'Cuti') {
                 logs.push({
@@ -1026,8 +1057,12 @@ function getDashboardData(periode) {
       hariTanpaLaporan = summary.hariTanpaLaporan;
     }
 
-    // Total Hari Absensi bulan terpilih dari log kehadiran aktual
-    const totalHariAbsensi = loggedDates.size > 0 ? loggedDates.size : logs.length;
+    // Total Hari Absensi bulan terpilih dari log kehadiran aktual (dikecualikan hari libur dari E46:E80)
+    let effectiveLoggedCount = 0;
+    loggedDates.forEach(d => {
+      if (!liburDates.has(d)) effectiveLoggedCount++;
+    });
+    const totalHariAbsensi = effectiveLoggedCount > 0 ? effectiveLoggedCount : logs.filter(l => l.status !== 'Hari Libur').length;
 
     // Porsi Disiplin (40%) & Porsi Kinerja (60%) dari TPP Pegawai
     const porsiDisiplin = tppPegawai * 0.40;
@@ -1066,6 +1101,7 @@ function getDashboardData(periode) {
       porsiKinerja: porsiKinerja,
       potonganBpjs: potonganBpjs,
       hariTanpaLaporan: hariTanpaLaporan,
+      hariLibur: totHariLibur,
       totalHariAbsensi: totalHariAbsensi,
       avgDurasiKerja: avgDurasiStr,
       avgDurasiHours: avgDurasiHours,
@@ -1091,6 +1127,7 @@ function getDashboardData(periode) {
         terlambat: totTerlambat,
         izin: totIzin,
         cuti: totCuti,
+        hariLibur: totHariLibur,
         totalHariAbsensi: totalHariAbsensi,
         avgDurasiKerja: avgDurasiStr,
         avgDurasiHours: avgDurasiHours,
