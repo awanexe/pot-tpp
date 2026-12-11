@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -45,8 +46,10 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <div
                     class="hidden md:flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">CLOCK</span>
-                    <span id="liveClock" class="font-mono text-xs font-bold text-[var(--color-accent-on-dark)]">--:--:--</span>
+                    <span
+                        class="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">Time</span>
+                    <span id="liveClock"
+                        class="font-mono text-xs font-bold text-[var(--color-accent-on-dark)]">--:--:--</span>
                 </div>
                 <button onclick="openModal('modalBulk')" class="eink-btn">
                     <i class="fa-solid fa-file-import text-[10px]"></i> Olah Data
@@ -118,7 +121,8 @@
                         </div>
                     </div>
                 </div>
-                <p class="font-body text-[11px] font-semibold uppercase tracking-wider mt-5 pt-3 brut-divider-t text-[var(--color-text-muted)]">
+                <p
+                    class="font-body text-[11px] font-semibold uppercase tracking-wider mt-5 pt-3 brut-divider-t text-[var(--color-text-muted)]">
                     INDEX REKAP — KEUANGAN TERKUNCI OTOMATIS
                 </p>
             </div>
@@ -146,7 +150,8 @@
                     </div>
                     <div class="pl-4 brut-divider-l">
                         <span class="micro-label block">TERLAMBAT</span>
-                        <p class="font-display text-3xl mt-2 leading-none text-[var(--color-primary)]" id="statTerlambat">
+                        <p class="font-display text-3xl mt-2 leading-none text-[var(--color-primary)]"
+                            id="statTerlambat">
                             0 <span class="font-body text-xs font-bold uppercase">Kali</span>
                         </p>
                         <span
@@ -190,7 +195,8 @@
                 </div>
                 <div>
                     <span class="micro-label block">AVG HARIAN</span>
-                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statAvgDurasi">0 Jam</p>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statAvgDurasi">0
+                        Jam</p>
                     <span
                         class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">AKUMULASI
                         WAKTU EFEKTIF</span>
@@ -242,7 +248,8 @@
                         id="statGajiBersih">
                         Rp 0</p>
                     <div class="mt-2.5 flex items-center gap-2">
-                        <span class="font-body text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]"
+                        <span
+                            class="font-body text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]"
                             id="statTotalPotTppInfo">POT. TPP: Rp 0</span>
                     </div>
                 </div>
@@ -273,21 +280,28 @@
             <div class="p-5 sm:p-6">
                 <!-- Summary Strip -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" id="trendSummaryStrip">
-                    <div class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
+                    <div
+                        class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
                         <span class="micro-label block mb-1">TERTINGGI</span>
-                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMax">—</p>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMax">—
+                        </p>
                     </div>
-                    <div class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] text-center">
+                    <div
+                        class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] text-center">
                         <span class="micro-label block mb-1">RATA-RATA</span>
-                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-accent-on-dark)]" id="trendValAvg">—</p>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-accent-on-dark)]"
+                            id="trendValAvg">—</p>
                     </div>
-                    <div class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
+                    <div
+                        class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
                         <span class="micro-label block mb-1">TERENDAH</span>
-                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMin">—</p>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMin">—
+                        </p>
                     </div>
                 </div>
 
-                <div id="trendChartWrapper" class="relative w-full rounded-[12px] border border-[var(--color-border)] bg-[rgba(2,6,23,0.55)] p-3 sm:p-4"
+                <div id="trendChartWrapper"
+                    class="relative w-full rounded-[12px] border border-[var(--color-border)] bg-[rgba(2,6,23,0.55)] p-3 sm:p-4"
                     style="height:180px;">
                     <svg id="trendChartSvg" width="100%" height="100%" viewBox="0 0 720 140" preserveAspectRatio="none"
                         xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
@@ -298,7 +312,8 @@
                 </div>
 
                 <div id="trendEmptyState" class="hidden py-8 text-center">
-                    <p class="font-body text-xs font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">Belum
+                    <p class="font-body text-xs font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">
+                        Belum
                         ada
                         data pada
                         periode terpilih.</p>
@@ -394,7 +409,8 @@
         <div class="brut-card w-full max-w-sm overflow-hidden">
             <div class="px-6 py-4 brut-divider-b flex justify-between items-center bg-[var(--color-surface-alt)]">
                 <span id="modalKeuanganTitle" class="font-display text-base">TPP & BPJS</span>
-                <button onclick="closeModal('modalKeuangan')" aria-label="Tutup dialog" class="eink-btn !px-3.5 text-xs">
+                <button onclick="closeModal('modalKeuangan')" aria-label="Tutup dialog"
+                    class="eink-btn !px-3.5 text-xs">
                     ESC ✕
                 </button>
             </div>
@@ -427,7 +443,8 @@
         <div class="brut-card w-full max-w-sm overflow-hidden">
             <div class="px-6 py-4 brut-divider-b flex justify-between items-center bg-[var(--color-surface-alt)]">
                 <span id="modalPengajuanTitle" class="font-display text-base">FORM-01B</span>
-                <button onclick="closeModal('modalPengajuan')" aria-label="Tutup dialog" class="eink-btn !px-3.5 text-xs">
+                <button onclick="closeModal('modalPengajuan')" aria-label="Tutup dialog"
+                    class="eink-btn !px-3.5 text-xs">
                     ESC ✕
                 </button>
             </div>
