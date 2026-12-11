@@ -1,4 +1,4 @@
-    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     :root {
         /* Aurora UI Design System Tokens */
@@ -40,7 +40,7 @@
         --danger: var(--color-danger);
         --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+        --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         --radius-card: 16px;
         --radius-control: 10px;
     }
@@ -187,18 +187,18 @@
 
     /* ── Typography ── */
     .font-display {
-        font-family: var(--font-display);
+        font-family: var(--font-display) !important;
         font-weight: 800;
         letter-spacing: -0.025em;
         line-height: 1.15;
     }
 
     .font-body {
-        font-family: var(--font-body);
+        font-family: var(--font-body) !important;
     }
 
     .font-mono {
-        font-family: var(--font-mono);
+        font-family: var(--font-mono) !important;
         font-feature-settings: 'tnum';
         font-variant-numeric: tabular-nums;
     }

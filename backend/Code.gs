@@ -234,9 +234,47 @@ function formatWaktuCell(val, displayVal) {
 }
 
 /**
- * Helper: Ambil seluruh daftar tanggal YYYY-MM-DD dalam range [start, end]
+ * Helper: Ambil daftar tanggal hari libur (YYYY-MM-DD) dari range E46:E80 pada sheet "potongan"
  */
-function getDatesInRange(startDateStr, endDateStr) {
+function getHolidayDatesSet(ss, targetPeriode) {
+  const liburDates = new Set();
+  let totHariLibur = 0;
+  const sheetPotongan = getSheetSafely(ss, 'potongan', []);
+  if (!sheetPotongan) {
+    return { liburDates: liburDates, totHariLibur: 0 };
+  }
+
+  const liburDisp = sheetPotongan.getRange('E46:E80').getDisplayValues();
+  const liburRaw = sheetPotongan.getRange('E46:E80').getValues();
+  const filterPeriode = String(targetPeriode || '').trim();
+
+  for (let i = 0; i < liburDisp.length; i++) {
+    const rawVal = liburRaw[i] ? liburRaw[i][0] : '';
+    const dispVal = liburDisp[i] ? String(liburDisp[i][0] || '').trim() : '';
+    if ((rawVal === '' || rawVal === null || rawVal === undefined) && !dispVal) continue;
+
+    const tglLibur = formatTanggalCell(rawVal, dispVal);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(tglLibur)) {
+      const liburPeriode = extractPeriode(tglLibur, null);
+      if (!filterPeriode || liburPeriode === filterPeriode) {
+        if (!liburDates.has(tglLibur)) {
+          liburDates.add(tglLibur);
+          totHariLibur++;
+        }
+      }
+    } else if (typeof rawVal === 'number' && !isNaN(rawVal) && rawVal > 0 && !filterPeriode) {
+      totHariLibur += rawVal;
+    }
+  }
+
+  return { liburDates: liburDates, totHariLibur: totHariLibur };
+}
+
+/**
+ * Helper: Ambil daftar tanggal hari kerja (YYYY-MM-DD) dalam range [start, end]
+ * Mengecualikan hari Sabtu, Minggu, dan daftar tanggal hari libur jika tersedia.
+ */
+function getDatesInRange(startDateStr, endDateStr, liburDates) {
   const dates = [];
   if (!startDateStr || !endDateStr) return dates;
   const curr = new Date(startDateStr + 'T00:00:00');
@@ -244,13 +282,43 @@ function getDatesInRange(startDateStr, endDateStr) {
   if (isNaN(curr.getTime()) || isNaN(end.getTime())) return [startDateStr];
 
   while (curr <= end) {
-    const y = curr.getFullYear();
-    const m = String(curr.getMonth() + 1).padStart(2, '0');
-    const d = String(curr.getDate()).padStart(2, '0');
-    dates.push(`${y}-${m}-${d}`);
+    const dayOfWeek = curr.getDay();
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      const y = curr.getFullYear();
+      const m = String(curr.getMonth() + 1).padStart(2, '0');
+      const d = String(curr.getDate()).padStart(2, '0');
+      const dateStr = `${y}-${m}-${d}`;
+      if (!liburDates || !liburDates.has(dateStr)) {
+        dates.push(dateStr);
+      }
+    }
     curr.setDate(curr.getDate() + 1);
   }
   return dates;
+}
+
+/**
+ * Helper: Bangun daftar tanggal hari kerja berurutan untuk satu bulan (YYYY-MM)
+ * Otomatis melompati hari Sabtu, Minggu, dan tanggal hari libur.
+ */
+function getWorkingDatesForMonth(periodeStr, liburDates) {
+  const match = String(periodeStr || '').match(/^(\d{4})-(\d{2})$/);
+  if (!match) return [];
+  const year = parseInt(match[1], 10);
+  const month = parseInt(match[2], 10);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const workingDates = [];
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(year, month - 1, d);
+    const dayOfWeek = dateObj.getDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+
+    const dateStr = `${match[1]}-${match[2]}-${String(d).padStart(2, '0')}`;
+    if (liburDates && liburDates.has(dateStr)) continue;
+    workingDates.push(dateStr);
+  }
+  return workingDates;
 }
 
 /**
@@ -546,6 +614,11 @@ function getDashboardData(periode) {
     let totMasukMinutes = 0, totMasukDays = 0;
     let totPulangMinutes = 0, totPulangDays = 0;
 
+    const targetPeriode = String(periode || '').trim();
+    const holidayInfo = getHolidayDatesSet(ss, targetPeriode);
+    const liburDates = holidayInfo.liburDates;
+    const totHariLibur = holidayInfo.totHariLibur;
+
     // Load Pengajuan Khusus yang berlaku
     const pengajuanList = [];
     let totHariTanpaLaporanPengajuan = 0;
@@ -593,7 +666,7 @@ function getDashboardData(periode) {
             // Akumulasi Hari Tidak Isi Laporan untuk periode terpilih
             const jenisClean = jenisK.toLowerCase().replace(/[\s_]+/g, '');
             if (jenisClean.includes('tidakisilaporan')) {
-              const rangeDates = getDatesInRange(tMulai, tSelesai !== '-' ? tSelesai : tMulai);
+              const rangeDates = getDatesInRange(tMulai, tSelesai !== '-' ? tSelesai : tMulai, liburDates);
               const targetPeriodClean = String(periode || '').trim();
               if (targetPeriodClean) {
                 const datesInMonth = rangeDates.filter(d => extractPeriode(d, null) === targetPeriodClean);
@@ -662,40 +735,16 @@ function getDashboardData(periode) {
       return '';
     }
 
-    const targetPeriode = String(periode || '').trim();
     const targetYearMatch = targetPeriode.match(/^(\d{4})-/);
     const fallbackYear = targetYearMatch
       ? targetYearMatch[1]
       : Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "GMT+8", "yyyy");
 
-    // Tarik nama bulan (G32:G43), matriks absensi harian (H32:AD43), dan daftar hari libur (E46:E80) dari sheet "potongan"
+    // Tarik nama bulan (G32:G43) dan matriks absensi harian (H32:AD43) dari sheet "potongan"
     const bulanDisp = sheetPotongan.getRange('G32:G43').getDisplayValues();
     const bulanRaw = sheetPotongan.getRange('G32:G43').getValues();
     const absensiDisp = sheetPotongan.getRange('H32:AD43').getDisplayValues();
     const absensiRaw = sheetPotongan.getRange('H32:AD43').getValues();
-    const liburDisp = sheetPotongan.getRange('E46:E80').getDisplayValues();
-    const liburRaw = sheetPotongan.getRange('E46:E80').getValues();
-
-    const liburDates = new Set();
-    let totHariLibur = 0;
-    for (let i = 0; i < liburDisp.length; i++) {
-      const rawVal = liburRaw[i] ? liburRaw[i][0] : '';
-      const dispVal = liburDisp[i] ? String(liburDisp[i][0] || '').trim() : '';
-      if ((rawVal === '' || rawVal === null || rawVal === undefined) && !dispVal) continue;
-
-      const tglLibur = formatTanggalCell(rawVal, dispVal);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(tglLibur)) {
-        const liburPeriode = extractPeriode(tglLibur, null);
-        if (!targetPeriode || liburPeriode === targetPeriode) {
-          if (!liburDates.has(tglLibur)) {
-            liburDates.add(tglLibur);
-            totHariLibur++;
-          }
-        }
-      } else if (typeof rawVal === 'number' && !isNaN(rawVal) && rawVal > 0 && !targetPeriode) {
-        totHariLibur += rawVal;
-      }
-    }
 
     for (let r = 0; r < bulanDisp.length; r++) {
       const rowPeriode = parseMonthPeriodeFromCell(bulanRaw[r][0], bulanDisp[r][0], fallbackYear);
@@ -706,10 +755,12 @@ function getDashboardData(periode) {
       const matchesPeriod = !targetPeriode || rowPeriode === targetPeriode;
       if (!matchesPeriod) continue;
 
+      const workingDates = getWorkingDatesForMonth(rowPeriode, liburDates);
       const rowAbsensiDisp = absensiDisp[r] || [];
       const rowAbsensiRaw = absensiRaw[r] || [];
 
       for (let c = 0; c < rowAbsensiDisp.length; c++) {
+        if (c >= workingDates.length) break;
         const cellDisp = String(rowAbsensiDisp[c] || '').trim();
         const cellVal = rowAbsensiRaw[c];
         const cellText = cellDisp || (cellVal !== null && cellVal !== undefined ? String(cellVal).trim() : '');
@@ -734,7 +785,7 @@ function getDashboardData(periode) {
           statusRaw = cellText;
         }
 
-        const tanggalFormatted = `${rowPeriode}-${String(c + 1).padStart(2, '0')}`;
+        const tanggalFormatted = workingDates[c];
         const isHariLibur = liburDates.has(tanggalFormatted);
         if (!isHariLibur) {
           loggedDates.add(tanggalFormatted);
@@ -920,7 +971,7 @@ function getDashboardData(periode) {
     if (targetPeriodeClean) {
       pengajuanList.forEach(p => {
         if (p.jenis === 'Cuti' || p.jenis === 'Dinas Luar') {
-          const rangeDates = getDatesInRange(p.mulai, p.selesai);
+          const rangeDates = getDatesInRange(p.mulai, p.selesai, liburDates);
           rangeDates.forEach(dStr => {
             const dPeriod = extractPeriode(dStr, null);
             if (dPeriod === targetPeriodeClean && !loggedDates.has(dStr) && !liburDates.has(dStr)) {
@@ -1177,6 +1228,7 @@ function countHariTanpaLaporanFromPengajuan(ss, periode) {
 
   let totalHari = 0;
   const targetPeriod = String(periode || '').trim();
+  const liburDates = getHolidayDatesSet(ss, targetPeriod).liburDates;
 
   for (let j = 1; j < kData.length; j++) {
     const kRow = kData[j];
@@ -1193,7 +1245,7 @@ function countHariTanpaLaporanFromPengajuan(ss, periode) {
 
     let jmlHari = kColJumlahHari !== -1 ? parseNumberSafe(kRow[kColJumlahHari]) : 0;
     const finalSelesai = tSelesai !== '-' ? tSelesai : tMulai;
-    const rangeDates = getDatesInRange(tMulai, finalSelesai);
+    const rangeDates = getDatesInRange(tMulai, finalSelesai, liburDates);
 
     if (targetPeriod) {
       const datesInMonth = rangeDates.filter(d => extractPeriode(d, null) === targetPeriod);
@@ -1456,10 +1508,11 @@ function submitPengajuanKhusus(payload) {
       colJumlahHari = lastCol;
     }
 
-    // Hitung jumlah hari
+    // Hitung jumlah hari kerja (mengecualikan Sabtu, Minggu, dan hari libur)
     let jumlahHariVal = parseNumberSafe(payload.jumlahHari);
     if (jumlahHariVal <= 0) {
-      const rangeDates = getDatesInRange(tglMulai, tglSelesai);
+      const liburDates = getHolidayDatesSet(ss, '').liburDates;
+      const rangeDates = getDatesInRange(tglMulai, tglSelesai, liburDates);
       jumlahHariVal = rangeDates.length || 1;
     }
 
