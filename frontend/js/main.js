@@ -251,7 +251,7 @@
             }
 
                 const summary = res.summary;
-                const stats = res.stats || { hadir: 0, terlambat: 0, avgDurasiKerja: '0 Jam', potonganDisiplinRp: 0, potonganKinerjaRp: 0, potonganTppRp: 0, gajiBersih: 0 };
+                const stats = res.stats || { hadir: 0, terlambat: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, rasioHariKerja: 0, totalDurasiKerja: '0 Jam', totalItemLaporan: 0, avgDurasiKerja: '0 Jam', potonganDisiplinRp: 0, potonganKinerjaRp: 0, potonganTppRp: 0, gajiBersih: 0 };
 
                 const hadirEl = document.getElementById('statHadir');
                 if (hadirEl) {
@@ -268,9 +268,30 @@
                     }
                 }
 
-                const avgDurasi = stats.avgDurasiKerja || (summary && summary.avgDurasiKerja) || '0 Jam';
-                if (document.getElementById('statAvgDurasi')) {
-                    document.getElementById('statAvgDurasi').innerHTML = `${avgDurasi}`;
+                const totalHariAbsensi = Number(stats.totalHariAbsensi ?? (summary && summary.totalHariAbsensi) ?? 0);
+                const totalHariKerjaBerjalan = Number(stats.totalHariKerjaBerjalan ?? (summary && summary.totalHariKerjaBerjalan) ?? 0);
+                const rasioHariKerja = stats.rasioHariKerja !== undefined
+                    ? stats.rasioHariKerja
+                    : (summary && summary.rasioHariKerja !== undefined
+                        ? summary.rasioHariKerja
+                        : (totalHariKerjaBerjalan > 0 ? Math.round((totalHariAbsensi / totalHariKerjaBerjalan) * 1000) / 10 : 0));
+
+                const totalDurasi = stats.totalDurasiKerja || (summary && summary.totalDurasiKerja) || '0 Jam';
+                const totalItemLaporan = stats.totalItemLaporan !== undefined
+                    ? stats.totalItemLaporan
+                    : (summary && summary.totalItemLaporan !== undefined ? summary.totalItemLaporan : totalHariAbsensi * 2);
+
+                if (document.getElementById('statTotalDurasi')) {
+                    document.getElementById('statTotalDurasi').innerText = totalDurasi;
+                }
+                if (document.getElementById('statItemLaporan')) {
+                    document.getElementById('statItemLaporan').innerText = `${totalItemLaporan} ITEM LAPORAN`;
+                }
+                if (document.getElementById('statRasioHariKerja')) {
+                    document.getElementById('statRasioHariKerja').innerText = `${rasioHariKerja}%`;
+                }
+                if (document.getElementById('statRasioHariKerjaInfo')) {
+                    document.getElementById('statRasioHariKerjaInfo').innerText = `${totalHariAbsensi} / ${totalHariKerjaBerjalan} HARI KERJA`;
                 }
 
                 const potDisiplinRp = (summary && summary.potonganDisiplinRp !== undefined) ? summary.potonganDisiplinRp : (stats.potonganDisiplinRp || 0);

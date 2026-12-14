@@ -601,7 +601,7 @@ function getDashboardData(periode) {
       return {
         success: true,
         logs: [],
-        stats: { hadir: 0, terlambat: 0, izin: 0, cuti: 0, totalPctDisiplin: 0, potonganDisiplinRp: 0, gajiBersih: 0 },
+        stats: { hadir: 0, terlambat: 0, izin: 0, cuti: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, rasioHariKerja: 0, totalDurasiKerja: '0 Jam', totalWorkMinutes: 0, totalItemLaporan: 0, totalPctDisiplin: 0, potonganDisiplinRp: 0, gajiBersih: 0 },
         summary: null,
         availablePeriods: []
       };
@@ -611,6 +611,7 @@ function getDashboardData(periode) {
     const logs = [];
     let totHadir = 0, totTerlambat = 0, totIzin = 0, totCuti = 0, totPotonganPctDisiplin = 0;
     let totWorkMinutes = 0, totDaysWithDuration = 0;
+    let totHariKerjaBerjalan = 0;
     let totMasukMinutes = 0, totMasukDays = 0;
     let totPulangMinutes = 0, totPulangDays = 0;
 
@@ -756,6 +757,9 @@ function getDashboardData(periode) {
       if (!matchesPeriod) continue;
 
       const workingDates = getWorkingDatesForMonth(rowPeriode, liburDates);
+      const tzNow = Session.getScriptTimeZone() || "GMT+8";
+      const todayStr = Utilities.formatDate(new Date(), tzNow, "yyyy-MM-dd");
+      totHariKerjaBerjalan += workingDates.filter(d => d <= todayStr).length;
       const rowAbsensiDisp = absensiDisp[r] || [];
       const rowAbsensiRaw = absensiRaw[r] || [];
 
@@ -1084,11 +1088,14 @@ function getDashboardData(periode) {
       }
     }
 
-    // Hitung rata-rata durasi kerja
+    // Hitung rata-rata dan total akumulasi durasi kerja
     const avgWorkMin = totDaysWithDuration > 0 ? Math.round(totWorkMinutes / totDaysWithDuration) : 0;
     const avgDurasiHours = Math.floor(avgWorkMin / 60);
     const avgDurasiRemainderMin = avgWorkMin % 60;
     const avgDurasiStr = avgWorkMin > 0 ? `${avgDurasiHours} Jam ${avgDurasiRemainderMin} Menit` : '0 Jam';
+    const totalDurasiHours = Math.floor(totWorkMinutes / 60);
+    const totalDurasiRemainderMin = totWorkMinutes % 60;
+    const totalDurasiStr = totWorkMinutes > 0 ? `${totalDurasiHours} Jam ${totalDurasiRemainderMin} Menit` : '0 Jam';
 
     // Hitung rata-rata jam masuk & jam pulang
     function minsToHHmm(totalMins) {
@@ -1114,6 +1121,8 @@ function getDashboardData(periode) {
       if (!liburDates.has(d)) effectiveLoggedCount++;
     });
     const totalHariAbsensi = effectiveLoggedCount > 0 ? effectiveLoggedCount : logs.filter(l => l.status !== 'Hari Libur').length;
+    const rasioHariKerja = totHariKerjaBerjalan > 0 ? Math.round((totalHariAbsensi / totHariKerjaBerjalan) * 1000) / 10 : 0;
+    const totalItemLaporan = totalHariAbsensi * 2;
 
     // Porsi Disiplin (40%) & Porsi Kinerja (60%) dari TPP Pegawai
     const porsiDisiplin = tppPegawai * 0.40;
@@ -1154,6 +1163,11 @@ function getDashboardData(periode) {
       hariTanpaLaporan: hariTanpaLaporan,
       hariLibur: totHariLibur,
       totalHariAbsensi: totalHariAbsensi,
+      totalHariKerjaBerjalan: totHariKerjaBerjalan,
+      rasioHariKerja: rasioHariKerja,
+      totalDurasiKerja: totalDurasiStr,
+      totalWorkMinutes: totWorkMinutes,
+      totalItemLaporan: totalItemLaporan,
       avgDurasiKerja: avgDurasiStr,
       avgDurasiHours: avgDurasiHours,
       avgDurasiMinutes: avgDurasiRemainderMin,
@@ -1180,6 +1194,11 @@ function getDashboardData(periode) {
         cuti: totCuti,
         hariLibur: totHariLibur,
         totalHariAbsensi: totalHariAbsensi,
+        totalHariKerjaBerjalan: totHariKerjaBerjalan,
+        rasioHariKerja: rasioHariKerja,
+        totalDurasiKerja: totalDurasiStr,
+        totalWorkMinutes: totWorkMinutes,
+        totalItemLaporan: totalItemLaporan,
         avgDurasiKerja: avgDurasiStr,
         avgDurasiHours: avgDurasiHours,
         avgDurasiMinutes: avgDurasiRemainderMin,

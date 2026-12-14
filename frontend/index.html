@@ -130,7 +130,7 @@
         </section>
 
         <!-- ===== ROW 2: ATTENDANCE & TIME METRICS ===== -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
 
             <!-- Hadir & Terlambat -->
             <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
@@ -187,19 +187,35 @@
                 </div>
             </div>
 
-            <!-- Durasi Harian -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+            <!-- Akumulasi Laporan Harian -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
                 <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
-                    <span class="micro-label">◆ DURASI KERJA</span>
-                    <span class="eink-badge">AVG</span>
+                    <span class="micro-label">◆ AKUMULASI LAPORAN HARIAN</span>
+                    <span class="eink-badge">TOTAL</span>
                 </div>
                 <div>
-                    <span class="micro-label block">AVG HARIAN</span>
-                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statAvgDurasi">0
+                    <span class="micro-label block">KERJA EFEKTIF</span>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statTotalDurasi">0
                         Jam</p>
                     <span
-                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">AKUMULASI
-                        WAKTU EFEKTIF</span>
+                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider"
+                        id="statItemLaporan">0 ITEM LAPORAN</span>
+                </div>
+            </div>
+
+            <!-- Rasio Persen Hari Kerja -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+                    <span class="micro-label">◆ RASIO PERSEN HARI KERJA</span>
+                    <span class="eink-badge">RATIO</span>
+                </div>
+                <div>
+                    <span class="micro-label block">HARI KERJA BERJALAN</span>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        id="statRasioHariKerja">0%</p>
+                    <span
+                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider"
+                        id="statRasioHariKerjaInfo">0 / 0 HARI KERJA</span>
                 </div>
             </div>
 
