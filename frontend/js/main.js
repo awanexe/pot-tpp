@@ -251,7 +251,7 @@
             }
 
                 const summary = res.summary;
-                const stats = res.stats || { hadir: 0, terlambat: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, rasioHariKerja: 0, totalDurasiKerja: '0 Jam', totalItemLaporan: 0, avgDurasiKerja: '0 Jam', potonganDisiplinRp: 0, potonganKinerjaRp: 0, potonganTppRp: 0, gajiBersih: 0 };
+                const stats = res.stats || { hadir: 0, terlambat: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, sisaHariKerja: 0, rasioHariKerja: 0, totalDurasiKerja: '0 jam/0 menit', totalWorkMinutes: 0, totalItemLaporan: 0, avgDurasiKerja: '0 Jam', potonganDisiplinRp: 0, potonganKinerjaRp: 0, potonganTppRp: 0, gajiBersih: 0 };
 
                 const hadirEl = document.getElementById('statHadir');
                 if (hadirEl) {
@@ -270,13 +270,16 @@
 
                 const totalHariAbsensi = Number(stats.totalHariAbsensi ?? (summary && summary.totalHariAbsensi) ?? 0);
                 const totalHariKerjaBerjalan = Number(stats.totalHariKerjaBerjalan ?? (summary && summary.totalHariKerjaBerjalan) ?? 0);
+                const sisaHariKerja = Number(stats.sisaHariKerja ?? (summary && summary.sisaHariKerja) ?? Math.max(0, totalHariKerjaBerjalan - totalHariAbsensi));
                 const rasioHariKerja = stats.rasioHariKerja !== undefined
                     ? stats.rasioHariKerja
                     : (summary && summary.rasioHariKerja !== undefined
                         ? summary.rasioHariKerja
                         : (totalHariKerjaBerjalan > 0 ? Math.round((totalHariAbsensi / totalHariKerjaBerjalan) * 1000) / 10 : 0));
 
-                const totalDurasi = stats.totalDurasiKerja || (summary && summary.totalDurasiKerja) || '0 Jam';
+                const totalWorkMinutes = Number(stats.totalWorkMinutes ?? (summary && summary.totalWorkMinutes) ?? 0);
+                const totalJam = Math.floor(totalWorkMinutes / 60);
+                const totalDurasi = `${totalJam} jam/${totalWorkMinutes} menit`;
                 const totalItemLaporan = stats.totalItemLaporan !== undefined
                     ? stats.totalItemLaporan
                     : (summary && summary.totalItemLaporan !== undefined ? summary.totalItemLaporan : totalHariAbsensi * 2);
@@ -288,10 +291,10 @@
                     document.getElementById('statItemLaporan').innerText = `${totalItemLaporan} ITEM LAPORAN`;
                 }
                 if (document.getElementById('statRasioHariKerja')) {
-                    document.getElementById('statRasioHariKerja').innerText = `${rasioHariKerja}%`;
+                    document.getElementById('statRasioHariKerja').innerText = `${totalHariKerjaBerjalan}/${totalHariAbsensi} = ${rasioHariKerja}%`;
                 }
                 if (document.getElementById('statRasioHariKerjaInfo')) {
-                    document.getElementById('statRasioHariKerjaInfo').innerText = `${totalHariAbsensi} / ${totalHariKerjaBerjalan} HARI KERJA`;
+                    document.getElementById('statRasioHariKerjaInfo').innerText = `Sisa ${sisaHariKerja} hari kerja`;
                 }
 
                 const potDisiplinRp = (summary && summary.potonganDisiplinRp !== undefined) ? summary.potonganDisiplinRp : (stats.potonganDisiplinRp || 0);

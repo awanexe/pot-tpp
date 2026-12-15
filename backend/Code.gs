@@ -601,7 +601,7 @@ function getDashboardData(periode) {
       return {
         success: true,
         logs: [],
-        stats: { hadir: 0, terlambat: 0, izin: 0, cuti: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, rasioHariKerja: 0, totalDurasiKerja: '0 Jam', totalWorkMinutes: 0, totalItemLaporan: 0, totalPctDisiplin: 0, potonganDisiplinRp: 0, gajiBersih: 0 },
+        stats: { hadir: 0, terlambat: 0, izin: 0, cuti: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, sisaHariKerja: 0, rasioHariKerja: 0, totalDurasiKerja: '0 jam/0 menit', totalWorkMinutes: 0, totalItemLaporan: 0, totalPctDisiplin: 0, potonganDisiplinRp: 0, gajiBersih: 0 },
         summary: null,
         availablePeriods: []
       };
@@ -757,9 +757,7 @@ function getDashboardData(periode) {
       if (!matchesPeriod) continue;
 
       const workingDates = getWorkingDatesForMonth(rowPeriode, liburDates);
-      const tzNow = Session.getScriptTimeZone() || "GMT+8";
-      const todayStr = Utilities.formatDate(new Date(), tzNow, "yyyy-MM-dd");
-      totHariKerjaBerjalan += workingDates.filter(d => d <= todayStr).length;
+      totHariKerjaBerjalan += workingDates.length;
       const rowAbsensiDisp = absensiDisp[r] || [];
       const rowAbsensiRaw = absensiRaw[r] || [];
 
@@ -1094,8 +1092,7 @@ function getDashboardData(periode) {
     const avgDurasiRemainderMin = avgWorkMin % 60;
     const avgDurasiStr = avgWorkMin > 0 ? `${avgDurasiHours} Jam ${avgDurasiRemainderMin} Menit` : '0 Jam';
     const totalDurasiHours = Math.floor(totWorkMinutes / 60);
-    const totalDurasiRemainderMin = totWorkMinutes % 60;
-    const totalDurasiStr = totWorkMinutes > 0 ? `${totalDurasiHours} Jam ${totalDurasiRemainderMin} Menit` : '0 Jam';
+    const totalDurasiStr = `${totalDurasiHours} jam/${totWorkMinutes} menit`;
 
     // Hitung rata-rata jam masuk & jam pulang
     function minsToHHmm(totalMins) {
@@ -1121,6 +1118,7 @@ function getDashboardData(periode) {
       if (!liburDates.has(d)) effectiveLoggedCount++;
     });
     const totalHariAbsensi = effectiveLoggedCount > 0 ? effectiveLoggedCount : logs.filter(l => l.status !== 'Hari Libur').length;
+    const sisaHariKerja = Math.max(0, totHariKerjaBerjalan - totalHariAbsensi);
     const rasioHariKerja = totHariKerjaBerjalan > 0 ? Math.round((totalHariAbsensi / totHariKerjaBerjalan) * 1000) / 10 : 0;
     const totalItemLaporan = totalHariAbsensi * 2;
 
@@ -1164,6 +1162,7 @@ function getDashboardData(periode) {
       hariLibur: totHariLibur,
       totalHariAbsensi: totalHariAbsensi,
       totalHariKerjaBerjalan: totHariKerjaBerjalan,
+      sisaHariKerja: sisaHariKerja,
       rasioHariKerja: rasioHariKerja,
       totalDurasiKerja: totalDurasiStr,
       totalWorkMinutes: totWorkMinutes,
@@ -1195,6 +1194,7 @@ function getDashboardData(periode) {
         hariLibur: totHariLibur,
         totalHariAbsensi: totalHariAbsensi,
         totalHariKerjaBerjalan: totHariKerjaBerjalan,
+        sisaHariKerja: sisaHariKerja,
         rasioHariKerja: rasioHariKerja,
         totalDurasiKerja: totalDurasiStr,
         totalWorkMinutes: totWorkMinutes,
