@@ -85,116 +85,116 @@
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 lg:gap-6">
 
             <!-- Hadir & Terlambat -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ PRESENSI</span>
                     <span class="eink-badge">LOG</span>
                 </div>
                 <div class="w-full grid grid-cols-2 gap-4 items-start">
-                    <div>
+                    <div class="min-w-0">
                         <span class="micro-label block">HADIR</span>
-                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statHadir">
                             0 <span class="font-body text-xs font-bold uppercase">Hari</span>
                         </p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">HARI
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">HARI
                             KERJA</span>
                     </div>
-                    <div class="pl-4 brut-divider-l">
+                    <div class="min-w-0 pl-4 brut-divider-l">
                         <span class="micro-label block">TERLAMBAT</span>
-                        <p class="font-display text-2xl sm:text-3xl mt-2 leading-none text-[var(--color-primary)] font-mono"
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold mt-2 leading-tight text-[var(--color-primary)] font-mono"
                             id="statTerlambat">
                             0 <span class="font-body text-xs font-bold uppercase">Kali</span>
                         </p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">MASUK
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">MASUK
                             > 08:00</span>
                     </div>
                 </div>
             </div>
 
             <!-- Jam Absensi (Masuk & Pulang) -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ RATA-RATA JAM</span>
                     <span class="eink-badge">STAMP</span>
                 </div>
                 <div class="w-full grid grid-cols-2 gap-4 items-start">
-                    <div>
+                    <div class="min-w-0">
                         <span class="micro-label block">MASUK</span>
-                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statAvgJamMasuk">—</p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">WAKTU
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">WAKTU
                             DATANG</span>
                     </div>
-                    <div class="pl-4 brut-divider-l">
+                    <div class="min-w-0 pl-4 brut-divider-l">
                         <span class="micro-label block">PULANG</span>
-                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statAvgJamPulang">—</p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">WAKTU
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">WAKTU
                             KELUAR</span>
                     </div>
                 </div>
             </div>
 
             <!-- Akumulasi Laporan Harian -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ AKUMULASI LAPORAN HARIAN</span>
                     <span class="eink-badge">TOTAL</span>
                 </div>
                 <div class="w-full grid grid-cols-2 gap-4 items-start">
-                    <div>
+                    <div class="min-w-0">
                         <span class="micro-label block">TOTAL JAM</span>
-                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statTotalDurasi">0</p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">JAM</span>
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">JAM</span>
                     </div>
-                    <div class="pl-4 brut-divider-l">
+                    <div class="min-w-0 pl-4 brut-divider-l">
                         <span class="micro-label block">TOTAL MENIT</span>
-                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statTotalMenit">0</p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">MENIT</span>
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">MENIT</span>
                     </div>
                 </div>
                 <span
-                    class="w-full font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-3 pt-2.5 brut-divider-t block tracking-wider"
+                    class="w-full font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-3 pt-3 brut-divider-t block tracking-wider leading-relaxed"
                     id="statItemLaporan">0 ITEM LAPORAN</span>
             </div>
 
             <!-- Rasio Persen Hari Kerja -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ RASIO PERSEN HARI KERJA</span>
                     <span class="eink-badge">RATIO</span>
                 </div>
-                <div class="w-full">
+                <div class="w-full min-w-0">
                     <span class="micro-label block">HARI KERJA BERJALAN</span>
-                    <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                    <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                         id="statRasioHariKerja">0%</p>
                     <span
-                        class="font-mono text-[10px] font-bold text-[var(--color-text-subtle)] mt-2 block tracking-wider"
+                        class="font-mono text-[10px] font-bold text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed"
                         id="statRasioHariKerjaInfo">Sisa 0 hari kerja</span>
                 </div>
             </div>
 
             <!-- Rata-Rata Durasi Kerja -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ RATA-RATA DURASI KERJA</span>
                     <span class="eink-badge">AVG</span>
                 </div>
-                <div class="w-full">
+                <div class="w-full min-w-0">
                     <span class="micro-label block">DURASI HARIAN</span>
-                    <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                    <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                         id="statAvgDurasi">0 Jam</p>
                     <span
-                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">PER
+                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">PER
                         HARI KERJA</span>
                 </div>
             </div>
@@ -205,49 +205,47 @@
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
 
             <!-- Potongan TPP -->
-            <div class="brut-card brut-card-acid p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card brut-card-acid p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ POTONGAN TPP</span>
                     <span class="eink-badge-ink eink-badge">40 / 60</span>
                 </div>
                 <div class="w-full grid grid-cols-2 gap-4 items-start">
-                    <div>
+                    <div class="min-w-0">
                         <span class="micro-label block">DISIPLIN</span>
-                        <p class="font-body text-lg sm:text-xl font-bold text-[var(--color-primary)] mt-2 leading-tight font-mono"
+                        <p class="font-display text-xl sm:text-2xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statPotDisiplin">
                             Rp 0</p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-muted)] mt-1.5 block tracking-wider"
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-muted)] mt-2 block tracking-wider leading-relaxed"
                             id="statPctDisiplin">0% DISIPLIN</span>
                     </div>
-                    <div class="pl-4 brut-divider-l">
+                    <div class="min-w-0 pl-4 brut-divider-l">
                         <span class="micro-label block">KINERJA</span>
-                        <p class="font-body text-lg sm:text-xl font-bold text-[var(--color-primary)] mt-2 leading-tight font-mono"
+                        <p class="font-display text-xl sm:text-2xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
                             id="statPotKinerja">
                             Rp 0</p>
                         <span
-                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-muted)] mt-1.5 block tracking-wider"
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-muted)] mt-2 block tracking-wider leading-relaxed"
                             id="statPctKinerja">0% KINERJA</span>
                     </div>
                 </div>
             </div>
 
             <!-- Take Home Pay (Gaji Bersih) -->
-            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col items-start text-left">
-                <div class="w-full flex items-center justify-between pb-3 mb-4 brut-divider-b">
+            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col items-start text-left h-full">
+                <div class="w-full flex items-center justify-between gap-2 pb-3 mb-4 brut-divider-b">
                     <span class="micro-label">TAKE HOME PAY</span>
                     <span class="eink-badge-acid eink-badge">NET</span>
                 </div>
-                <div class="w-full">
+                <div class="w-full min-w-0">
                     <span class="micro-label block">ESTIMASI GAJI BERSIH</span>
-                    <p class="font-display text-3xl mt-2 leading-none font-mono text-[var(--color-accent-on-dark)]"
+                    <p class="font-display text-2xl sm:text-3xl font-extrabold mt-2 leading-tight font-mono text-[var(--color-accent-on-dark)]"
                         id="statGajiBersih">
                         Rp 0</p>
-                    <div class="mt-2.5 flex items-center gap-2">
-                        <span
-                            class="font-body text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]"
-                            id="statTotalPotTppInfo">POT. TPP: Rp 0</span>
-                    </div>
+                    <span
+                        class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mt-2 block leading-relaxed"
+                        id="statTotalPotTppInfo">POT. TPP: Rp 0</span>
                 </div>
             </div>
 
@@ -277,21 +275,21 @@
                 <!-- Summary Strip -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" id="trendSummaryStrip">
                     <div
-                        class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
-                        <span class="micro-label block mb-1">TERTINGGI</span>
-                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMax">—
+                        class="p-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] flex flex-col items-start text-left">
+                        <span class="micro-label block mb-1.5">TERTINGGI</span>
+                        <p class="font-mono text-sm font-bold leading-tight text-[var(--color-primary)]" id="trendValMax">—
                         </p>
                     </div>
                     <div
-                        class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] text-center">
-                        <span class="micro-label block mb-1">RATA-RATA</span>
-                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-accent-on-dark)]"
+                        class="p-4 rounded-[12px] border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] flex flex-col items-start text-left">
+                        <span class="micro-label block mb-1.5">RATA-RATA</span>
+                        <p class="font-mono text-sm font-bold leading-tight text-[var(--color-accent-on-dark)]"
                             id="trendValAvg">—</p>
                     </div>
                     <div
-                        class="p-3 sm:p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] text-center">
-                        <span class="micro-label block mb-1">TERENDAH</span>
-                        <p class="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary)]" id="trendValMin">—
+                        class="p-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-alt)] flex flex-col items-start text-left">
+                        <span class="micro-label block mb-1.5">TERENDAH</span>
+                        <p class="font-mono text-sm font-bold leading-tight text-[var(--color-primary)]" id="trendValMin">—
                         </p>
                     </div>
                 </div>
@@ -340,7 +338,7 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto p-4 sm:p-5">
+            <div class="overflow-x-auto p-5 sm:p-6">
                 <table class="eink-table">
                     <thead>
                         <tr>
