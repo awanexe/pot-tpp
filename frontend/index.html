@@ -33,27 +33,33 @@
 
     <!-- ===== HEADER ===== -->
     <header class="brut-header sticky top-0 z-50">
-        <div class="app-container py-3 sm:py-3.5 flex justify-between items-center gap-3">
+        <div class="app-container py-3 sm:py-3.5 flex flex-wrap lg:flex-nowrap justify-between items-center gap-3">
             <div class="flex items-center gap-3">
                 <span class="ink-dot"></span>
                 <div class="flex items-baseline gap-2">
                     <h1 class="font-display text-xl sm:text-2xl glitch-hover cursor-default select-none">ABSENKU</h1>
                 </div>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex flex-wrap items-center justify-center gap-2 order-3 lg:order-2 w-full lg:w-auto">
+                <button onclick="openModal('modalPengajuan')" class="eink-btn min-h-[38px] py-1.5 px-3 text-xs">
+                    <i class="fa-solid fa-pen text-[10px]" aria-hidden="true"></i> Form Izin
+                </button>
+                <input type="month" id="filterPeriode" aria-label="Pilih Bulan Periode Keuangan"
+                    class="eink-input font-mono font-bold text-xs min-h-[38px] py-1.5 px-2.5 w-auto"
+                    onchange="loadDashboardData()">
+                <button onclick="openModal('modalKeuangan')"
+                    class="eink-btn eink-btn-acid min-h-[38px] py-1.5 px-3 text-xs">
+                    <i class="fa-solid fa-calculator text-[10px]" aria-hidden="true"></i> Set TPP
+                </button>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 order-2 lg:order-3">
                 <div
-                    class="hidden md:flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
+                    class="hidden md:flex items-center gap-2.5 px-3.5 min-h-[38px] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
                     <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-subtle)]">Date &
                         Time</span>
                     <span id="liveClock"
                         class="font-mono text-xs font-bold text-[var(--color-accent-on-dark)]">--:--:--</span>
                 </div>
-                <button onclick="openModal('modalBulk')" class="eink-btn">
-                    <i class="fa-solid fa-file-import text-[10px]"></i> Olah Data
-                </button>
-                <button onclick="window.print()" class="eink-btn">
-                    <i class="fa-solid fa-print text-[10px]"></i> Slip
-                </button>
             </div>
         </div>
     </header>
@@ -74,60 +80,8 @@
 
     <main class="app-container py-6 sm:py-8 space-y-6 lg:space-y-8">
 
-        <!-- ===== ROW 1: CONTROL CONSOLE ===== -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
-
-            <!-- Card 1: Pengajuan Khusus -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
-                        <span class="micro-label">◆ PENGAJUAN // IZIN</span>
-                        <span class="eink-badge">FORM-01B</span>
-                    </div>
-                    <h2 class="font-display text-xl">Pengajuan Khusus</h2>
-                    <p class="font-body text-xs font-medium text-[var(--color-text-muted)] mt-2 leading-relaxed">
-                        Pencatatan resmi Cuti, Dinas Luar, Sanggahan Presensi, atau Koreksi Tidak Isi Laporan Kinerja.
-                    </p>
-                </div>
-                <div class="pt-5">
-                    <button onclick="openModal('modalPengajuan')" class="eink-btn w-full justify-center">
-                        <i class="fa-solid fa-pen text-[10px]"></i> Buat Pengajuan Baru
-                    </button>
-                </div>
-            </div>
-
-            <!-- Card 2: HERO — Periode Aktif -->
-            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col justify-between relative">
-                <span class="brut-float-badge" aria-hidden="true">LIVE</span>
-                <div>
-                    <div class="flex items-center justify-between pb-3 mb-4 brut-divider-b">
-                        <span class="micro-label">PERIODE // BUKU KEUANGAN</span>
-                        <span class="eink-badge-acid eink-badge">LEDGER</span>
-                    </div>
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                        <div class="flex-1">
-                            <label for="filterPeriode" class="micro-label block mb-2">PILIH BULAN</label>
-                            <input type="month" id="filterPeriode" class="eink-input font-mono font-bold text-sm w-full"
-                                onchange="loadDashboardData()">
-                        </div>
-                        <div class="sm:pb-0">
-                            <button onclick="openModal('modalKeuangan')"
-                                class="eink-btn eink-btn-acid w-full sm:w-auto">
-                                <i class="fa-solid fa-calculator text-xs" aria-hidden="true"></i> Set TPP
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <p
-                    class="font-body text-[11px] font-semibold uppercase tracking-wider mt-5 pt-3 brut-divider-t text-[var(--color-text-muted)]">
-                    INDEX REKAP — KEUANGAN TERKUNCI OTOMATIS
-                </p>
-            </div>
-
-        </section>
-
-        <!-- ===== ROW 2: ATTENDANCE & TIME METRICS ===== -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
+        <!-- ===== ROW 1: ATTENDANCE & TIME METRICS ===== -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 lg:gap-6">
 
             <!-- Hadir & Terlambat -->
             <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
@@ -216,6 +170,22 @@
                     <span
                         class="font-mono text-[10px] font-bold text-[var(--color-text-subtle)] mt-2 block tracking-wider"
                         id="statRasioHariKerjaInfo">Sisa 0 hari kerja</span>
+                </div>
+            </div>
+
+            <!-- Rata-Rata Durasi Kerja -->
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
+                    <span class="micro-label">◆ RATA-RATA DURASI KERJA</span>
+                    <span class="eink-badge">AVG</span>
+                </div>
+                <div class="w-full">
+                    <span class="micro-label block">DURASI HARIAN</span>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none"
+                        id="statAvgDurasi">0 Jam</p>
+                    <span
+                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">PER
+                        HARI KERJA</span>
                 </div>
             </div>
 

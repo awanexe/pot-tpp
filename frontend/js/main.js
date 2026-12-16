@@ -298,6 +298,10 @@
                 if (document.getElementById('statRasioHariKerjaInfo')) {
                     document.getElementById('statRasioHariKerjaInfo').innerText = `Sisa ${sisaHariKerja} hari kerja`;
                 }
+                const avgDurasi = stats.avgDurasiKerja || (summary && summary.avgDurasiKerja) || '0 Jam';
+                if (document.getElementById('statAvgDurasi')) {
+                    document.getElementById('statAvgDurasi').innerText = avgDurasi;
+                }
 
                 const potDisiplinRp = (summary && summary.potonganDisiplinRp !== undefined) ? summary.potonganDisiplinRp : (stats.potonganDisiplinRp || 0);
                 const potKinerjaRp = (summary && summary.potonganKinerjaRp !== undefined) ? summary.potonganKinerjaRp : (stats.potonganKinerjaRp || 0);
@@ -593,7 +597,10 @@
             gajiBersih: {
                 title: 'Tren Gaji Bersih',
                 getValue: m => m.gajiBersih,
-                format: v => formatRupiah(v),
+                format: v => {
+                    const k = Math.round((Number(v) || 0) / 1000);
+                    return `Rp${k.toLocaleString('id-ID')}K`;
+                },
                 label: 'Gaji Bersih'
             }
         };
@@ -665,7 +672,7 @@
                     const labelY = y - 5;
                     const valLabel = cfg.format(val);
                     let shortLabel = valLabel;
-                    if (shortLabel.length > 7) shortLabel = shortLabel.replace('Rp\u00a0', '').replace(/\.000$/, 'k').replace(/\.(\d{3})k$/, ',$1k').slice(0, 8);
+                    if (!shortLabel.endsWith('K') && shortLabel.length > 7) shortLabel = shortLabel.replace('Rp\u00a0', '').replace(/\.000$/, 'k').replace(/\.(\d{3})k$/, ',$1k').slice(0, 8);
                     svgContent += `<text x="${x + barW / 2}" y="${labelY}" text-anchor="middle" font-size="9" fill="var(--color-primary)" font-weight="700" font-family="'Plus Jakarta Sans', sans-serif">${shortLabel}</text>`;
                 }
             }
