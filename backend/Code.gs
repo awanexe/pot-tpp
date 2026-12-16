@@ -601,7 +601,7 @@ function getDashboardData(periode) {
       return {
         success: true,
         logs: [],
-        stats: { hadir: 0, terlambat: 0, izin: 0, cuti: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, sisaHariKerja: 0, rasioHariKerja: 0, totalDurasiKerja: '0 jam/0 menit', totalWorkMinutes: 0, totalItemLaporan: 0, totalPctDisiplin: 0, potonganDisiplinRp: 0, gajiBersih: 0 },
+        stats: { hadir: 0, terlambat: 0, izin: 0, cuti: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, sisaHariKerja: 0, rasioHariKerja: 0, totalDurasiKerja: '0 jam', totalWorkMinutes: 0, totalItemLaporan: 0, totalPctDisiplin: 0, potonganDisiplinRp: 0, gajiBersih: 0 },
         summary: null,
         availablePeriods: []
       };
@@ -1086,13 +1086,11 @@ function getDashboardData(periode) {
       }
     }
 
-    // Hitung rata-rata dan total akumulasi durasi kerja
+    // Hitung rata-rata durasi kerja (untuk tren tahunan)
     const avgWorkMin = totDaysWithDuration > 0 ? Math.round(totWorkMinutes / totDaysWithDuration) : 0;
     const avgDurasiHours = Math.floor(avgWorkMin / 60);
     const avgDurasiRemainderMin = avgWorkMin % 60;
     const avgDurasiStr = avgWorkMin > 0 ? `${avgDurasiHours} Jam ${avgDurasiRemainderMin} Menit` : '0 Jam';
-    const totalDurasiHours = Math.floor(totWorkMinutes / 60);
-    const totalDurasiStr = `${totalDurasiHours} jam/${totWorkMinutes} menit`;
 
     // Hitung rata-rata jam masuk & jam pulang
     function minsToHHmm(totalMins) {
@@ -1118,6 +1116,9 @@ function getDashboardData(periode) {
       if (!liburDates.has(d)) effectiveLoggedCount++;
     });
     const totalHariAbsensi = effectiveLoggedCount > 0 ? effectiveLoggedCount : logs.filter(l => l.status !== 'Hari Libur').length;
+    const totalEffectiveWorkMinutes = totalHariAbsensi * 360;
+    const totalDurasiHours = Math.floor(totalEffectiveWorkMinutes / 60);
+    const totalDurasiStr = `${totalDurasiHours} jam`;
     const sisaHariKerja = Math.max(0, totHariKerjaBerjalan - totalHariAbsensi);
     const rasioHariKerja = totHariKerjaBerjalan > 0 ? Math.round((totalHariAbsensi / totHariKerjaBerjalan) * 1000) / 10 : 0;
     const totalItemLaporan = totalHariAbsensi * 2;
@@ -1165,7 +1166,7 @@ function getDashboardData(periode) {
       sisaHariKerja: sisaHariKerja,
       rasioHariKerja: rasioHariKerja,
       totalDurasiKerja: totalDurasiStr,
-      totalWorkMinutes: totWorkMinutes,
+      totalWorkMinutes: totalEffectiveWorkMinutes,
       totalItemLaporan: totalItemLaporan,
       avgDurasiKerja: avgDurasiStr,
       avgDurasiHours: avgDurasiHours,
@@ -1197,7 +1198,7 @@ function getDashboardData(periode) {
         sisaHariKerja: sisaHariKerja,
         rasioHariKerja: rasioHariKerja,
         totalDurasiKerja: totalDurasiStr,
-        totalWorkMinutes: totWorkMinutes,
+        totalWorkMinutes: totalEffectiveWorkMinutes,
         totalItemLaporan: totalItemLaporan,
         avgDurasiKerja: avgDurasiStr,
         avgDurasiHours: avgDurasiHours,

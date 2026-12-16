@@ -38,9 +38,6 @@
                 <span class="ink-dot"></span>
                 <div class="flex items-baseline gap-2">
                     <h1 class="font-display text-xl sm:text-2xl glitch-hover cursor-default select-none">ABSENKU</h1>
-                    <span
-                        class="font-body text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)] hidden sm:inline">//
-                        SYS v2.4</span>
                 </div>
             </div>
             <div class="flex items-center gap-2 sm:gap-3">
@@ -133,12 +130,12 @@
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
 
             <!-- Hadir & Terlambat -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
-                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ PRESENSI</span>
                     <span class="eink-badge">LOG</span>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="w-full grid grid-cols-2 gap-4 items-start">
                     <div>
                         <span class="micro-label block">HADIR</span>
                         <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statHadir">
@@ -162,12 +159,12 @@
             </div>
 
             <!-- Jam Absensi (Masuk & Pulang) -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
-                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ RATA-RATA JAM</span>
                     <span class="eink-badge">STAMP</span>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="w-full grid grid-cols-2 gap-4 items-start">
                     <div>
                         <span class="micro-label block">MASUK</span>
                         <p class="font-display text-3xl sm:text-4xl text-[var(--color-primary)] mt-2 leading-none font-mono"
@@ -188,31 +185,34 @@
             </div>
 
             <!-- Akumulasi Laporan Harian -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
-                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ AKUMULASI LAPORAN HARIAN</span>
                     <span class="eink-badge">TOTAL</span>
                 </div>
-                <div>
+                <div class="w-full">
                     <span class="micro-label block">KERJA EFEKTIF</span>
-                    <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-tight"
-                        id="statTotalDurasi">0 jam/0 menit</p>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none"
+                        id="statTotalDurasi">0 jam</p>
                     <span
-                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider"
+                        class="font-mono text-xs font-bold text-[var(--color-text-muted)] mt-2 block tracking-wider"
+                        id="statTotalMenit">0 menit</span>
+                    <span
+                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-1.5 block tracking-wider"
                         id="statItemLaporan">0 ITEM LAPORAN</span>
                 </div>
             </div>
 
             <!-- Rasio Persen Hari Kerja -->
-            <div class="brut-card p-5 sm:p-6 flex flex-col justify-between">
-                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ RASIO PERSEN HARI KERJA</span>
                     <span class="eink-badge">RATIO</span>
                 </div>
-                <div>
+                <div class="w-full">
                     <span class="micro-label block">HARI KERJA BERJALAN</span>
-                    <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-tight font-mono"
-                        id="statRasioHariKerja">0/0 = 0%</p>
+                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        id="statRasioHariKerja">0%</p>
                     <span
                         class="font-mono text-[10px] font-bold text-[var(--color-text-subtle)] mt-2 block tracking-wider"
                         id="statRasioHariKerjaInfo">Sisa 0 hari kerja</span>
@@ -225,12 +225,12 @@
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
 
             <!-- Potongan TPP -->
-            <div class="brut-card brut-card-acid p-5 sm:p-6 flex flex-col justify-between">
-                <div class="flex items-center justify-between pb-3 brut-divider-b mb-4">
+            <div class="brut-card brut-card-acid p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 brut-divider-b mb-4">
                     <span class="micro-label">◆ POTONGAN TPP</span>
                     <span class="eink-badge-ink eink-badge">40 / 60</span>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="w-full grid grid-cols-2 gap-4 items-start">
                     <div>
                         <span class="micro-label block">DISIPLIN</span>
                         <p class="font-body text-lg sm:text-xl font-bold text-[var(--color-primary)] mt-2 leading-tight font-mono"
@@ -253,12 +253,12 @@
             </div>
 
             <!-- Take Home Pay (Gaji Bersih) -->
-            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col justify-between">
-                <div class="flex items-center justify-between pb-3 mb-4 brut-divider-b">
+            <div class="brut-card brut-card-ink p-5 sm:p-6 flex flex-col items-start text-left">
+                <div class="w-full flex items-center justify-between pb-3 mb-4 brut-divider-b">
                     <span class="micro-label">TAKE HOME PAY</span>
                     <span class="eink-badge-acid eink-badge">NET</span>
                 </div>
-                <div>
+                <div class="w-full">
                     <span class="micro-label block">ESTIMASI GAJI BERSIH</span>
                     <p class="font-display text-3xl mt-2 leading-none font-mono text-[var(--color-accent-on-dark)]"
                         id="statGajiBersih">

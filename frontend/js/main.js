@@ -251,7 +251,7 @@
             }
 
                 const summary = res.summary;
-                const stats = res.stats || { hadir: 0, terlambat: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, sisaHariKerja: 0, rasioHariKerja: 0, totalDurasiKerja: '0 jam/0 menit', totalWorkMinutes: 0, totalItemLaporan: 0, avgDurasiKerja: '0 Jam', potonganDisiplinRp: 0, potonganKinerjaRp: 0, potonganTppRp: 0, gajiBersih: 0 };
+                const stats = res.stats || { hadir: 0, terlambat: 0, totalHariAbsensi: 0, totalHariKerjaBerjalan: 0, sisaHariKerja: 0, rasioHariKerja: 0, totalDurasiKerja: '0 jam', totalWorkMinutes: 0, totalItemLaporan: 0, avgDurasiKerja: '0 Jam', potonganDisiplinRp: 0, potonganKinerjaRp: 0, potonganTppRp: 0, gajiBersih: 0 };
 
                 const hadirEl = document.getElementById('statHadir');
                 if (hadirEl) {
@@ -277,21 +277,23 @@
                         ? summary.rasioHariKerja
                         : (totalHariKerjaBerjalan > 0 ? Math.round((totalHariAbsensi / totalHariKerjaBerjalan) * 1000) / 10 : 0));
 
-                const totalWorkMinutes = Number(stats.totalWorkMinutes ?? (summary && summary.totalWorkMinutes) ?? 0);
+                const totalWorkMinutes = totalHariAbsensi * 360;
                 const totalJam = Math.floor(totalWorkMinutes / 60);
-                const totalDurasi = `${totalJam} jam/${totalWorkMinutes} menit`;
                 const totalItemLaporan = stats.totalItemLaporan !== undefined
                     ? stats.totalItemLaporan
                     : (summary && summary.totalItemLaporan !== undefined ? summary.totalItemLaporan : totalHariAbsensi * 2);
 
                 if (document.getElementById('statTotalDurasi')) {
-                    document.getElementById('statTotalDurasi').innerText = totalDurasi;
+                    document.getElementById('statTotalDurasi').innerText = `${totalJam} jam`;
+                }
+                if (document.getElementById('statTotalMenit')) {
+                    document.getElementById('statTotalMenit').innerText = `${totalWorkMinutes.toLocaleString('id-ID')} menit`;
                 }
                 if (document.getElementById('statItemLaporan')) {
                     document.getElementById('statItemLaporan').innerText = `${totalItemLaporan} ITEM LAPORAN`;
                 }
                 if (document.getElementById('statRasioHariKerja')) {
-                    document.getElementById('statRasioHariKerja').innerText = `${totalHariKerjaBerjalan}/${totalHariAbsensi} = ${rasioHariKerja}%`;
+                    document.getElementById('statRasioHariKerja').innerText = `${rasioHariKerja}%`;
                 }
                 if (document.getElementById('statRasioHariKerjaInfo')) {
                     document.getElementById('statRasioHariKerjaInfo').innerText = `Sisa ${sisaHariKerja} hari kerja`;
