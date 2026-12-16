@@ -5,6 +5,7 @@
         const periodStr = `${year}-${month}`;
         const filterInput = document.getElementById('filterPeriode');
         if (filterInput) filterInput.value = periodStr;
+        updateMonthPickerLabel();
 
         setInterval(updateClock, 1000);
         updateClock();
@@ -98,6 +99,35 @@
             : sanitizeMessage(backendMsg, errorFallback);
         showToast(displayMsg, ok ? 'success' : 'error');
         return ok;
+    }
+
+    function updateMonthPickerLabel() {
+        const input = document.getElementById('filterPeriode');
+        const label = document.getElementById('filterPeriodeLabel');
+        if (!input || !label) return;
+        const match = String(input.value || '').match(/^(\d{4})-(\d{2})$/);
+        if (!match) {
+            label.textContent = 'Pilih Bulan';
+            return;
+        }
+        const dateObj = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+        label.textContent = dateObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function openMonthPicker() {
+        const input = document.getElementById('filterPeriode');
+        if (!input) return;
+        if (typeof input.showPicker === 'function') {
+            input.showPicker();
+        } else {
+            input.focus();
+            input.click();
+        }
+    }
+
+    function handlePeriodeChange() {
+        updateMonthPickerLabel();
+        loadDashboardData();
     }
 
     function updateClock() {

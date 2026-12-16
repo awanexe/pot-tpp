@@ -45,9 +45,15 @@
                     class="bg-transparent border-0 shadow-none p-0 text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] hover:text-[var(--color-accent-on-dark)] transition-colors cursor-pointer inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-pen text-[10px]" aria-hidden="true"></i> Form Izin
                 </button>
-                <input type="month" id="filterPeriode" aria-label="Pilih Bulan Periode Keuangan"
-                    class="bg-transparent border-0 shadow-none p-0 font-mono font-bold text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-on-dark)] focus:outline-none cursor-pointer w-auto"
-                    onchange="loadDashboardData()">
+                <div class="relative inline-flex items-center">
+                    <button type="button" id="filterPeriodeLabel" onclick="openMonthPicker()"
+                        class="bg-transparent border-0 shadow-none p-0 text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] hover:text-[var(--color-accent-on-dark)] transition-colors cursor-pointer">
+                        Pilih Bulan
+                    </button>
+                    <input type="month" id="filterPeriode" aria-label="Pilih Bulan Periode Keuangan"
+                        class="absolute inset-0 w-px h-px opacity-0 pointer-events-none"
+                        onchange="handlePeriodeChange()">
+                </div>
                 <button type="button" onclick="openModal('modalKeuangan')"
                     class="bg-transparent border-0 shadow-none p-0 text-xs font-bold uppercase tracking-wider text-[var(--color-accent-on-dark)] hover:opacity-80 transition-opacity cursor-pointer inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-calculator text-[10px]" aria-hidden="true"></i> Set TPP
@@ -81,8 +87,8 @@
 
     <main class="app-container py-6 sm:py-8 space-y-6 lg:space-y-8">
 
-        <!-- ===== ROW 1: ATTENDANCE & TIME METRICS ===== -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 lg:gap-6">
+        <!-- ===== ROW 1: ATTENDANCE & TIME METRICS (3 PRIMARY CARDS) ===== -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
 
             <!-- Hadir & Terlambat -->
             <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
@@ -167,6 +173,11 @@
                     id="statItemLaporan">0 ITEM LAPORAN</span>
             </div>
 
+        </section>
+
+        <!-- ===== ROW 2: RATIO & AVERAGE DURATION ===== -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+
             <!-- Rasio Persen Hari Kerja -->
             <div class="brut-card p-5 sm:p-6 flex flex-col items-start text-left h-full">
                 <div class="w-full flex items-center justify-between gap-2 pb-3 brut-divider-b mb-4">
@@ -175,10 +186,10 @@
                 </div>
                 <div class="w-full min-w-0">
                     <span class="micro-label block">HARI KERJA BERJALAN</span>
-                    <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
+                    <p class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-primary)] mt-2.5 leading-none font-mono"
                         id="statRasioHariKerja">0%</p>
                     <span
-                        class="font-mono text-[10px] font-bold text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed"
+                        class="font-mono text-xs font-bold text-[var(--color-text-subtle)] mt-3 block tracking-wider leading-relaxed"
                         id="statRasioHariKerjaInfo">Sisa 0 hari kerja</span>
                 </div>
             </div>
@@ -191,10 +202,10 @@
                 </div>
                 <div class="w-full min-w-0">
                     <span class="micro-label block">DURASI HARIAN</span>
-                    <p class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] mt-2 leading-tight font-mono"
+                    <p class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-primary)] mt-2.5 leading-none font-mono"
                         id="statAvgDurasi">0 Jam</p>
                     <span
-                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider leading-relaxed">PER
+                        class="font-mono text-xs font-bold uppercase text-[var(--color-text-subtle)] mt-3 block tracking-wider leading-relaxed">PER
                         HARI KERJA</span>
                 </div>
             </div>
