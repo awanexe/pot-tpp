@@ -284,10 +284,10 @@
                     : (summary && summary.totalItemLaporan !== undefined ? summary.totalItemLaporan : totalHariAbsensi * 2);
 
                 if (document.getElementById('statTotalDurasi')) {
-                    document.getElementById('statTotalDurasi').innerText = `${totalJam} jam`;
+                    document.getElementById('statTotalDurasi').innerText = `${totalJam}`;
                 }
                 if (document.getElementById('statTotalMenit')) {
-                    document.getElementById('statTotalMenit').innerText = `${totalWorkMinutes.toLocaleString('id-ID')} menit`;
+                    document.getElementById('statTotalMenit').innerText = `${totalWorkMinutes.toLocaleString('id-ID')}`;
                 }
                 if (document.getElementById('statItemLaporan')) {
                     document.getElementById('statItemLaporan').innerText = `${totalItemLaporan} ITEM LAPORAN`;

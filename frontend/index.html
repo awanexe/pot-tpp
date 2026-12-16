@@ -40,15 +40,16 @@
                     <h1 class="font-display text-xl sm:text-2xl glitch-hover cursor-default select-none">ABSENKU</h1>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-2 order-3 lg:order-2 w-full lg:w-auto">
-                <button onclick="openModal('modalPengajuan')" class="eink-btn min-h-[38px] py-1.5 px-3 text-xs">
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 order-3 lg:order-2 w-full lg:w-auto">
+                <button type="button" onclick="openModal('modalPengajuan')"
+                    class="bg-transparent border-0 shadow-none p-0 text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] hover:text-[var(--color-accent-on-dark)] transition-colors cursor-pointer inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-pen text-[10px]" aria-hidden="true"></i> Form Izin
                 </button>
                 <input type="month" id="filterPeriode" aria-label="Pilih Bulan Periode Keuangan"
-                    class="eink-input font-mono font-bold text-xs min-h-[38px] py-1.5 px-2.5 w-auto"
+                    class="bg-transparent border-0 shadow-none p-0 font-mono font-bold text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-on-dark)] focus:outline-none cursor-pointer w-auto"
                     onchange="loadDashboardData()">
-                <button onclick="openModal('modalKeuangan')"
-                    class="eink-btn eink-btn-acid min-h-[38px] py-1.5 px-3 text-xs">
+                <button type="button" onclick="openModal('modalKeuangan')"
+                    class="bg-transparent border-0 shadow-none p-0 text-xs font-bold uppercase tracking-wider text-[var(--color-accent-on-dark)] hover:opacity-80 transition-opacity cursor-pointer inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-calculator text-[10px]" aria-hidden="true"></i> Set TPP
                 </button>
             </div>
@@ -92,7 +93,8 @@
                 <div class="w-full grid grid-cols-2 gap-4 items-start">
                     <div>
                         <span class="micro-label block">HADIR</span>
-                        <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none" id="statHadir">
+                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                            id="statHadir">
                             0 <span class="font-body text-xs font-bold uppercase">Hari</span>
                         </p>
                         <span
@@ -101,7 +103,7 @@
                     </div>
                     <div class="pl-4 brut-divider-l">
                         <span class="micro-label block">TERLAMBAT</span>
-                        <p class="font-display text-3xl mt-2 leading-none text-[var(--color-primary)]"
+                        <p class="font-display text-2xl sm:text-3xl mt-2 leading-none text-[var(--color-primary)] font-mono"
                             id="statTerlambat">
                             0 <span class="font-body text-xs font-bold uppercase">Kali</span>
                         </p>
@@ -121,7 +123,7 @@
                 <div class="w-full grid grid-cols-2 gap-4 items-start">
                     <div>
                         <span class="micro-label block">MASUK</span>
-                        <p class="font-display text-3xl sm:text-4xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
                             id="statAvgJamMasuk">—</p>
                         <span
                             class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">WAKTU
@@ -129,7 +131,7 @@
                     </div>
                     <div class="pl-4 brut-divider-l">
                         <span class="micro-label block">PULANG</span>
-                        <p class="font-display text-3xl sm:text-4xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
                             id="statAvgJamPulang">—</p>
                         <span
                             class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">WAKTU
@@ -144,17 +146,25 @@
                     <span class="micro-label">◆ AKUMULASI LAPORAN HARIAN</span>
                     <span class="eink-badge">TOTAL</span>
                 </div>
-                <div class="w-full">
-                    <span class="micro-label block">KERJA EFEKTIF</span>
-                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none"
-                        id="statTotalDurasi">0 jam</p>
-                    <span
-                        class="font-mono text-xs font-bold text-[var(--color-text-muted)] mt-2 block tracking-wider"
-                        id="statTotalMenit">0 menit</span>
-                    <span
-                        class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-1.5 block tracking-wider"
-                        id="statItemLaporan">0 ITEM LAPORAN</span>
+                <div class="w-full grid grid-cols-2 gap-4 items-start">
+                    <div>
+                        <span class="micro-label block">TOTAL JAM</span>
+                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                            id="statTotalDurasi">0</p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">JAM</span>
+                    </div>
+                    <div class="pl-4 brut-divider-l">
+                        <span class="micro-label block">TOTAL MENIT</span>
+                        <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                            id="statTotalMenit">0</p>
+                        <span
+                            class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">MENIT</span>
+                    </div>
                 </div>
+                <span
+                    class="w-full font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-3 pt-2.5 brut-divider-t block tracking-wider"
+                    id="statItemLaporan">0 ITEM LAPORAN</span>
             </div>
 
             <!-- Rasio Persen Hari Kerja -->
@@ -165,7 +175,7 @@
                 </div>
                 <div class="w-full">
                     <span class="micro-label block">HARI KERJA BERJALAN</span>
-                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
+                    <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
                         id="statRasioHariKerja">0%</p>
                     <span
                         class="font-mono text-[10px] font-bold text-[var(--color-text-subtle)] mt-2 block tracking-wider"
@@ -181,7 +191,7 @@
                 </div>
                 <div class="w-full">
                     <span class="micro-label block">DURASI HARIAN</span>
-                    <p class="font-display text-3xl text-[var(--color-primary)] mt-2 leading-none"
+                    <p class="font-display text-2xl sm:text-3xl text-[var(--color-primary)] mt-2 leading-none font-mono"
                         id="statAvgDurasi">0 Jam</p>
                     <span
                         class="font-mono text-[10px] font-bold uppercase text-[var(--color-text-subtle)] mt-2 block tracking-wider">PER
