@@ -703,7 +703,7 @@
                     const valLabel = cfg.format(val);
                     let shortLabel = valLabel;
                     if (!shortLabel.endsWith('K') && shortLabel.length > 7) shortLabel = shortLabel.replace('Rp\u00a0', '').replace(/\.000$/, 'k').replace(/\.(\d{3})k$/, ',$1k').slice(0, 8);
-                    svgContent += `<text x="${x + barW / 2}" y="${labelY}" text-anchor="middle" font-size="9" fill="var(--color-primary)" font-weight="700" font-family="'Plus Jakarta Sans', sans-serif">${shortLabel}</text>`;
+                    svgContent += `<text x="${x + barW / 2}" y="${labelY}" text-anchor="middle" font-size="9" fill="var(--color-primary)" font-weight="700" font-family="'Courier New', Courier, monospace">${shortLabel}</text>`;
                 }
             }
         });
