@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="./css/style.css">
 </head>
 
-<body class="antialiased pb-8 sm:pb-12">
+<body class="antialiased min-h-[100dvh] flex flex-col">
 
     <!-- ===== HEADER ===== -->
     <header class="brut-header sticky top-0 z-50">
@@ -81,7 +81,7 @@
         </div>
     </div>
 
-    <main class="app-container py-8 sm:py-10 space-y-8 lg:space-y-10">
+    <main class="app-container flex-1 w-full py-6 sm:py-8 lg:py-10 pb-10 sm:pb-14 space-y-6 lg:space-y-8">
 
         <!-- ===== ROW 1: ATTENDANCE & TIME METRICS (ASYMMETRIC ZINE GRID) ===== -->
         <section class="grid grid-cols-1 md:grid-cols-[1.05fr_0.95fr_1.3fr] gap-6 lg:gap-8">
@@ -302,8 +302,7 @@
                 </div>
 
                 <div id="trendChartWrapper"
-                    class="relative w-full rounded-[8px] border border-[var(--color-border-strong)] bg-[#F4EFE6] p-3 sm:p-4"
-                    style="height:180px;">
+                    class="relative w-full rounded-[8px] border border-[var(--color-border-strong)] bg-[#F4EFE6] p-3 sm:p-4 h-[clamp(180px,24vh,280px)]">
                     <svg id="trendChartSvg" width="100%" height="100%" viewBox="0 0 720 140" preserveAspectRatio="none"
                         xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
                     </svg>
